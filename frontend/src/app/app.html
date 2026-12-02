@@ -1,0 +1,31 @@
+<main class="page">
+  <section class="card" aria-labelledby="page-title">
+    <p class="eyebrow">Socle de développement</p>
+    <h1 id="page-title">Projet web prêt à démarrer</h1>
+    <p class="intro">
+      La base Angular, Express et PostgreSQL est configurée. Les fonctionnalités métier pourront
+      être ajoutées dans les prochaines phases.
+    </p>
+
+    @if (health$ | async; as health) {
+      <div
+        class="status"
+        [class.status--ok]="health.available"
+        [class.status--error]="!health.available"
+        role="status"
+      >
+        <span class="status__dot" aria-hidden="true"></span>
+        {{ health.message }}
+      </div>
+    } @else {
+      <div class="status" role="status">Vérification des services…</div>
+    }
+
+    <ul class="stack" aria-label="Technologies">
+      <li>Angular</li>
+      <li>Express</li>
+      <li>PostgreSQL</li>
+      <li>Docker Compose</li>
+    </ul>
+  </section>
+</main>
