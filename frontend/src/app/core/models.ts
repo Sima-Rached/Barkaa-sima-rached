@@ -62,6 +62,16 @@ export type OrderStatus =
   | 'COMPLETED'
   | 'CANCELLED';
 
+export const orderStatusLabels: Record<OrderStatus, string> = {
+  PENDING: 'En attente',
+  CONFIRMED: 'Confirmée',
+  PREPARING: 'En préparation',
+  READY_FOR_PICKUP: 'Prête à retirer',
+  OUT_FOR_DELIVERY: 'En livraison',
+  COMPLETED: 'Terminée',
+  CANCELLED: 'Annulée',
+};
+
 export interface OrderItem {
   id: string;
   offerId: string;

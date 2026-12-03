@@ -84,3 +84,11 @@ Le sprint Phase 2 doit commencer par :
 - Historique des commandes accessible aux clients; commandes et prix restent validés par l’API.
 - Builds backend/frontend réussis; 13 tests backend et 5 tests frontend passent.
 - Issues GitHub Phase 7 à créer et ajouter au projet **Barkaa Scrum** après validation.
+
+## Phase 8 — Dashboards par rôle
+- Endpoints protégés `/api/dashboard/customer`, `/seller` et `/admin`; les données vendeur et client sont filtrées côté serveur.
+- Espace client avec totaux et commandes récentes; espace vendeur avec offres, commandes, ventes et statistiques.
+- Espace administrateur avec agrégats, utilisateurs récents et demandes vendeur; approbation/suspension directement depuis le tableau de bord.
+- Graphiques simples calculés à partir des réponses API; états de chargement, erreur et absence de données prévus.
+- Builds backend/frontend réussis; 13 tests backend et 7 tests frontend réussis.
+- Issue GitHub Phase 8 et placement dans le projet à synchroniser après validation distante.

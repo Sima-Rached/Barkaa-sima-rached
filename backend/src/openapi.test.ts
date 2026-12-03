@@ -14,4 +14,7 @@ test('OpenAPI document contains primary Phase 2 and 3 routes', () => {
   assert.ok(openApiDocument.paths['/categories']);
   assert.ok(openApiDocument.paths['/offers']);
   assert.ok(openApiDocument.paths['/orders']);
+  assert.ok(openApiDocument.paths['/dashboard/customer']);
+  assert.ok(openApiDocument.paths['/dashboard/seller']);
+  assert.ok(openApiDocument.paths['/dashboard/admin']);
 });

@@ -2,7 +2,7 @@
 
 ## Informations Scrum
 - **Produit** : Barkaa, marketplace alimentaire de proximité
-- **Sprint actif** : Phase 7 — Panier et commandes
+- **Sprint actif** : Phase 8 — Dashboards
 - **Capacité indicative** : 5 issues prioritaires par sprint
 - **Définition de fini** : code testé, erreurs HTTP gérées, données validées, documentation mise à jour et issue liée à une Pull Request
 
@@ -290,6 +290,8 @@
 - L’administrateur voit les utilisateurs et vendeurs à modérer.
 - Les graphiques sont basés sur des données réelles de l’API.
 - Les états vide, chargement et erreur sont gérés.
+
+**Statut local** : Terminé — endpoints sécurisés, vues par rôle, modération vendeur et tests implémentés; builds backend/frontend réussis, 13 tests backend et 7 tests frontend réussis.
 
 ## Epic 9 — Qualité
 ### Issue 21 — Ajouter les tests frontend et backend ciblés

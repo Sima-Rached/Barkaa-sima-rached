@@ -9,6 +9,7 @@ import { categoriesRouter } from './routes/categories.js';
 import { sellersRouter } from './routes/sellers.js';
 import { offersRouter } from './routes/offers.js';
 import { ordersRouter } from './routes/orders.js';
+import { dashboardRouter } from './routes/dashboard.js';
 import { openApiDocument } from './openapi.js';
 
 const port = Number(process.env['PORT'] ?? 3000);
@@ -61,6 +62,7 @@ app.use('/api/categories', categoriesRouter);
 app.use('/api/sellers', sellersRouter);
 app.use('/api/offers', offersRouter);
 app.use('/api/orders', ordersRouter);
+app.use('/api/dashboard', dashboardRouter);
 
 app.use((_request, response) => {
   response.status(404).json({ error: 'Route not found' });

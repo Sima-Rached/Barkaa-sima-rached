@@ -5,23 +5,13 @@ import { RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of, startWith } from 'rxjs';
 import { OrdersService } from '../core/orders.service';
-import type { Order, OrderStatus } from '../core/models';
+import { orderStatusLabels, type Order } from '../core/models';
 
 interface OrdersState {
   loading: boolean;
   orders: Order[];
   error: string | null;
 }
-
-const statusLabels: Record<OrderStatus, string> = {
-  PENDING: 'En attente',
-  CONFIRMED: 'Confirmée',
-  PREPARING: 'En préparation',
-  READY_FOR_PICKUP: 'Prête à retirer',
-  OUT_FOR_DELIVERY: 'En livraison',
-  COMPLETED: 'Terminée',
-  CANCELLED: 'Annulée',
-};
 
 @Component({
   selector: 'app-orders-page',
@@ -106,7 +96,7 @@ const statusLabels: Record<OrderStatus, string> = {
 })
 export class OrdersPageComponent {
   private readonly ordersService = inject(OrdersService);
-  protected readonly statusLabels = statusLabels;
+  protected readonly statusLabels = orderStatusLabels;
 
   protected readonly state = toSignal(
     this.ordersService.getMine().pipe(

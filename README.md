@@ -66,6 +66,13 @@ Dans `frontend`, exécuter `npm run build` pour compiler le frontend et `npm tes
 - historique client depuis `GET /api/orders/mine`, avec lignes, totaux et statuts;
 - le backend revérifie le stock, le prix et les modes de réception au moment de créer la commande.
 
+## Phase 8 — Dashboards
+
+- `/account` affiche un tableau de bord différent selon le rôle connecté.
+- Les endpoints `/api/dashboard/customer`, `/api/dashboard/seller` et `/api/dashboard/admin` appliquent l’autorisation côté serveur et ne retournent que les données utiles au rôle.
+- Les vues présentent des statistiques issues de PostgreSQL, des graphiques, les états de chargement/erreur/vide et la modération des demandes vendeur pour l’administration.
+- L’espace vendeur requiert un profil approuvé; les commandes exposées au vendeur n’incluent pas l’adresse de livraison du client.
+
 ### Variables requises
 
 Copier `.env.example` vers `.env`, puis fournir au minimum un `JWT_SECRET` robuste.

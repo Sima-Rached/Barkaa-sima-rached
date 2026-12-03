@@ -12,6 +12,7 @@ export const openApiDocument = {
     { name: 'Sellers' },
     { name: 'Offers' },
     { name: 'Orders' },
+    { name: 'Dashboard' },
   ],
   components: {
     securitySchemes: {
@@ -390,6 +391,42 @@ export const openApiDocument = {
           '200': { description: 'Commandes et lignes de commande du client' },
           '401': { description: 'Authentification requise' },
           '403': { description: 'Réservé aux clients' },
+        },
+      },
+    },
+    '/dashboard/customer': {
+      get: {
+        tags: ['Dashboard'],
+        summary: 'Obtenir le tableau de bord du client connecté',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': { description: 'Statistiques et commandes récentes du client courant' },
+          '401': { description: 'Authentification requise' },
+          '403': { description: 'Réservé aux clients' },
+        },
+      },
+    },
+    '/dashboard/seller': {
+      get: {
+        tags: ['Dashboard'],
+        summary: 'Obtenir le tableau de bord du vendeur connecté',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': { description: 'Statistiques, offres et commandes du vendeur courant' },
+          '401': { description: 'Authentification requise' },
+          '403': { description: 'Réservé aux vendeurs approuvés' },
+        },
+      },
+    },
+    '/dashboard/admin': {
+      get: {
+        tags: ['Dashboard'],
+        summary: 'Obtenir le tableau de bord administrateur',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': { description: 'Statistiques globales, utilisateurs récents et demandes vendeur en attente' },
+          '401': { description: 'Authentification requise' },
+          '403': { description: 'Réservé aux administrateurs' },
         },
       },
     },
