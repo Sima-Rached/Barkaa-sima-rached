@@ -2,7 +2,7 @@
 
 ## Informations Scrum
 - **Produit** : Barkaa, marketplace alimentaire de proximité
-- **Sprint actif** : Phase 8 — Dashboards
+- **Sprint actif** : Phase 9 — Qualité
 - **Capacité indicative** : 5 issues prioritaires par sprint
 - **Définition de fini** : code testé, erreurs HTTP gérées, données validées, documentation mise à jour et issue liée à une Pull Request
 
@@ -305,6 +305,8 @@
 - Les services backend utilisent des tests unitaires avec mocks.
 - Les parcours intégration utilisent PostgreSQL réel.
 - Un test E2E couvre l’achat complet.
+
+**Statut local** : En cours — 16 tests backend, 13 tests Angular et le parcours E2E réussissent. Le test PostgreSQL réel est prêt mais non exécuté faute de serveur local/Docker.
 
 ## Epic 10 — Production
 ### Issue 22 — Finaliser Docker, Nginx, seed et documentation

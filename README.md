@@ -73,6 +73,13 @@ Dans `frontend`, exécuter `npm run build` pour compiler le frontend et `npm tes
 - Les vues présentent des statistiques issues de PostgreSQL, des graphiques, les états de chargement/erreur/vide et la modération des demandes vendeur pour l’administration.
 - L’espace vendeur requiert un profil approuvé; les commandes exposées au vendeur n’incluent pas l’adresse de livraison du client.
 
+## Phase 9 — Tests
+
+- Dans `backend`, `npm test` lance les tests unitaires avec un client PostgreSQL simulé.
+- L’intégration réelle utilise `TEST_DATABASE_URL` vers une base dédiée dont le nom contient un segment `test`, puis lance `npm run test:integration`. Le test crée et supprime un schéma isolé.
+- Dans `frontend`, `npm run test:ci` lance les tests unitaires et composants en mode headless; définir `CHROME_BIN` vers Edge/Chrome installé si nécessaire.
+- `npm run test:e2e` lance le parcours navigateur marketplace → panier → checkout → historique; les appels API sont simulés pour ce test. Définir `CHROME_BIN` ou `PLAYWRIGHT_EXECUTABLE_PATH` vers Edge/Chrome installé, ou installer Chromium avec `npx playwright install chromium`.
+
 ### Variables requises
 
 Copier `.env.example` vers `.env`, puis fournir au minimum un `JWT_SECRET` robuste.

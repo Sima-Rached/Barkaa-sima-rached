@@ -3,6 +3,8 @@
 **/dist/
 **/coverage/
 **/.angular/
+frontend/test-results/
+frontend/playwright-report/
 .vscode/*
 !.vscode/extensions.json
 

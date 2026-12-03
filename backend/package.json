@@ -10,7 +10,8 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
-    "test": "node --test --import tsx src/**/*.test.ts"
+    "test": "node --test --import tsx src/**/*.test.ts",
+    "test:integration": "node --test --import tsx src/orders.postgres.test.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

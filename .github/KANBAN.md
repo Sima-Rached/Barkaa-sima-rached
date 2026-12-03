@@ -92,3 +92,11 @@ Le sprint Phase 2 doit commencer par :
 - Graphiques simples calculés à partir des réponses API; états de chargement, erreur et absence de données prévus.
 - Builds backend/frontend réussis; 13 tests backend et 7 tests frontend réussis.
 - Issue GitHub Phase 8 et placement dans le projet à synchroniser après validation distante.
+
+## Phase 9 — Qualité et tests
+- Tests Angular pour auth/catalogue/commandes/dashboard/panier et test ciblé du checkout.
+- Service de création de commandes isolé; tests avec client PostgreSQL simulé couvrent commit, rollback stock et erreur DB.
+- Test Playwright Edge couvre marketplace → panier → livraison simulée → historique (API interceptée).
+- Test d’intégration PostgreSQL réel isolé dans un schéma temporaire; non exécuté localement car aucun service PostgreSQL/Docker n’est disponible.
+- Résultats : backend 16 réussis; Angular 13 réussis; E2E Edge 1 réussi. Le test PostgreSQL réel est explicitement ignoré sans `TEST_DATABASE_URL`.
+- État local : intégration PostgreSQL à exécuter sur une base de test avec `TEST_DATABASE_URL`; issue GitHub Phase 9 à synchroniser.

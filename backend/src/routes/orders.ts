@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { pool } from '../db.js';
 import { authenticate, authorize } from '../middleware/auth.js';
 import type { AuthenticatedRequest } from '../types.js';
+import { createOrder, OrderConflictError } from '../services/orders.service.js';
+export { offerSupportsFulfillment } from '../services/orders.service.js';
 
 export const ordersRouter = Router();
 
@@ -27,15 +29,6 @@ export const createOrderSchema = z.object({
   }
 });
 
-class OrderConflictError extends Error {}
-
-export function offerSupportsFulfillment(
-  availableMethods: string[],
-  requestedMethod: 'DELIVERY' | 'PICKUP',
-) {
-  return availableMethods.includes(requestedMethod);
-}
-
 ordersRouter.post(
   '/',
   authenticate,
@@ -51,129 +44,10 @@ ordersRouter.post(
       return;
     }
 
-    const client = await pool.connect();
     try {
-      await client.query('BEGIN');
-      let sellerId: string | undefined;
-      let total = 0;
-      const lines: Array<{
-        offerId: string;
-        quantity: number;
-        unitPrice: number;
-        lineTotal: number;
-      }> = [];
-
-      for (const item of parsed.data.items) {
-        const offerResult = await client.query(
-          `SELECT o.*, s.status AS seller_status
-           FROM offers o
-           JOIN sellers s ON s.id = o.seller_id
-           WHERE o.id = $1
-           FOR UPDATE OF o`,
-          [item.offerId],
-        );
-        const offer = offerResult.rows[0] as
-          | {
-              id: string;
-              seller_id: string;
-              quantity: number;
-              status: string;
-              fulfillment_methods: string[];
-              starts_at: Date;
-              expires_at: Date;
-              discounted_price: string;
-              seller_status: string;
-            }
-          | undefined;
-
-        if (
-          !offer ||
-          offer.status !== 'ACTIVE' ||
-          offer.seller_status !== 'APPROVED' ||
-          offer.starts_at > new Date() ||
-          offer.expires_at <= new Date()
-        ) {
-          throw new OrderConflictError('Offer is unavailable');
-        }
-        if (!offerSupportsFulfillment(offer.fulfillment_methods, parsed.data.fulfillmentMethod)) {
-          throw new OrderConflictError('Selected fulfillment method is unavailable for an offer');
-        }
-        if (offer.quantity < item.quantity) {
-          throw new OrderConflictError('Insufficient stock');
-        }
-        if (sellerId && sellerId !== offer.seller_id) {
-          throw new OrderConflictError('All items must belong to the same seller');
-        }
-        sellerId = offer.seller_id;
-
-        const unitPrice = Number(offer.discounted_price);
-        const lineTotal = unitPrice * item.quantity;
-        total += lineTotal;
-        lines.push({
-          offerId: offer.id,
-          quantity: item.quantity,
-          unitPrice,
-          lineTotal,
-        });
-
-        const decrement = await client.query(
-          `UPDATE offers
-           SET quantity = quantity - $1, updated_at = NOW()
-           WHERE id = $2 AND quantity >= $1
-           RETURNING id`,
-          [item.quantity, offer.id],
-        );
-        if (decrement.rowCount === 0) {
-          throw new OrderConflictError('Stock changed during checkout');
-        }
-      }
-
-      if (!sellerId) {
-        throw new OrderConflictError('No valid offer found');
-      }
-
-      const orderResult = await client.query(
-        `INSERT INTO orders
-         (customer_id, seller_id, fulfillment_method, delivery_address, total_amount)
-         VALUES ($1,$2,$3,$4,$5)
-         RETURNING *`,
-        [
-          request.user.id,
-          sellerId,
-          parsed.data.fulfillmentMethod,
-          parsed.data.deliveryAddress ?? null,
-          total.toFixed(2),
-        ],
-      );
-      const order = orderResult.rows[0] as { id: string };
-
-      for (const line of lines) {
-        await client.query(
-          `INSERT INTO order_items
-           (order_id, offer_id, quantity, unit_price, line_total)
-           VALUES ($1,$2,$3,$4,$5)`,
-          [
-            order.id,
-            line.offerId,
-            line.quantity,
-            line.unitPrice.toFixed(2),
-            line.lineTotal.toFixed(2),
-          ],
-        );
-      }
-
-      await client.query(
-        `INSERT INTO order_status_history
-         (order_id, from_status, to_status, changed_by)
-         VALUES ($1, NULL, 'PENDING', $2)`,
-        [order.id, request.user.id],
-      );
-      await client.query('COMMIT');
-      client.release();
-      response.status(201).json(orderResult.rows[0]);
+      const order = await createOrder(pool, request.user.id, parsed.data);
+      response.status(201).json(order);
     } catch (error) {
-      await client.query('ROLLBACK');
-      client.release();
       if (error instanceof OrderConflictError) {
         response.status(409).json({ error: error.message });
         return;
