@@ -1,0 +1,65 @@
+# Kanban GitHub recommandé
+
+## Projet distant
+- **Projet** : [Barkaa Scrum](https://github.com/users/Sima-Rached/projects/1)
+- **Issues Phase 2** :
+  - [#1 Inscription utilisateur](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/1)
+  - [#2 Connexion JWT](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/2)
+  - [#3 Autorisation par rôle](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/3)
+  - [#4 Profils vendeurs](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/4)
+  - [#5 CRUD catégories](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/5)
+
+Créer un projet GitHub Projects nommé **Barkaa Scrum** et utiliser ces colonnes :
+
+1. **Backlog**
+2. **Ready**
+3. **In Progress**
+4. **In Review**
+5. **Done**
+
+## Règles de mouvement
+- Une issue reste en **Backlog** tant que ses dépendances ne sont pas identifiées.
+- Une issue passe en **Ready** lorsque son objectif, ses critères d’acceptation et ses labels sont complets.
+- Une issue passe en **In Progress** uniquement lorsqu’un développeur est assigné.
+- Une issue passe en **In Review** lorsqu’une Pull Request est ouverte.
+- Une issue passe en **Done** lorsqu’elle est mergée dans `main` et que ses critères d’acceptation sont vérifiés.
+
+## WIP limits
+- Ready : aucune limite
+- In Progress : 2 maximum
+- In Review : 3 maximum
+
+## Priorité initiale
+Le sprint Phase 2 doit commencer par :
+1. Issue 1 — Inscription utilisateur — **In Review**
+2. Issue 2 — Connexion JWT — **In Review**
+3. Issue 3 — Autorisation par rôle — **In Review**
+4. Issue 4 — Profils vendeurs — **In Review**
+5. Issue 5 — CRUD catégories — **In Review**
+
+## Mise à jour du 3 décembre 2026
+- Les routes `/api/auth/register`, `/api/auth/login` et `/api/auth/me` ont été implémentées.
+- Les garde-fous JWT et rôles ont été ajoutés.
+- Le profil vendeur et la modération sont disponibles.
+- Le CRUD administrateur des catégories est disponible avec pagination.
+- La migration PostgreSQL Phase 2 est ajoutée.
+- Les tests d’autorisation passent et le backend compile.
+- La validation Docker reste bloquée localement tant que Docker n’est pas installé.
+
+## Phase 3 — Mise à jour
+- [#6 Modèle métier Phase 3](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/6)
+- [#7 CRUD des offres](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/7)
+- [#8 Recherche, filtres et pagination](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/8)
+- [#9 Commandes transactionnelles](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/9)
+- [#10 Transitions des commandes](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/10)
+- Les migrations PostgreSQL Phase 3 ont été ajoutées.
+- Les routes `/api/offers` et `/api/orders` sont implémentées.
+- Les tests de remise minimale passent.
+- Les builds backend passent.
+
+## Phase 4 — Mise à jour
+- [#11 Swagger/OpenAPI](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/11)
+- Swagger UI sera disponible à `/swagger`.
+- Le document OpenAPI sera disponible à `/swagger.json`.
+- Les routes, schémas, paramètres, réponses HTTP et JWT Bearer sont documentés.
+- Issue #11 placée en **In Review**.

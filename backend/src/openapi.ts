@@ -1,0 +1,417 @@
+export const openApiDocument = {
+  openapi: '3.0.3',
+  info: {
+    title: 'Barkaa API',
+    version: '4.0.0',
+    description: 'API REST pour la marketplace alimentaire Barkaa.',
+  },
+  servers: [{ url: '/api', description: 'API Barkaa' }],
+  tags: [
+    { name: 'Auth' },
+    { name: 'Categories' },
+    { name: 'Sellers' },
+    { name: 'Offers' },
+    { name: 'Orders' },
+  ],
+  components: {
+    securitySchemes: {
+      bearerAuth: {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+      },
+    },
+    schemas: {
+      Error: {
+        type: 'object',
+        properties: { error: { type: 'string' } },
+        required: ['error'],
+      },
+      RegisterRequest: {
+        type: 'object',
+        required: ['email', 'password', 'firstName', 'lastName'],
+        properties: {
+          email: { type: 'string', format: 'email' },
+          password: { type: 'string', minLength: 8, maxLength: 72 },
+          firstName: { type: 'string' },
+          lastName: { type: 'string' },
+          role: { type: 'string', enum: ['CUSTOMER', 'SELLER'], default: 'CUSTOMER' },
+        },
+      },
+      LoginRequest: {
+        type: 'object',
+        required: ['email', 'password'],
+        properties: {
+          email: { type: 'string', format: 'email' },
+          password: { type: 'string' },
+        },
+      },
+      LoginResponse: {
+        type: 'object',
+        properties: {
+          accessToken: { type: 'string' },
+          tokenType: { type: 'string', example: 'Bearer' },
+          user: { type: 'object' },
+        },
+      },
+      CategoryRequest: {
+        type: 'object',
+        required: ['name'],
+        properties: { name: { type: 'string', maxLength: 100 } },
+      },
+      SellerRequest: {
+        type: 'object',
+        required: ['shopName'],
+        properties: {
+          shopName: { type: 'string' },
+          phone: { type: 'string' },
+          address: { type: 'string' },
+          city: { type: 'string' },
+          latitude: { type: 'number', minimum: -90, maximum: 90 },
+          longitude: { type: 'number', minimum: -180, maximum: 180 },
+        },
+      },
+      OfferRequest: {
+        type: 'object',
+        required: [
+          'categoryId',
+          'title',
+          'originalPrice',
+          'discountedPrice',
+          'quantity',
+          'startsAt',
+          'expiresAt',
+        ],
+        properties: {
+          categoryId: { type: 'string', format: 'uuid' },
+          title: { type: 'string' },
+          description: { type: 'string' },
+          originalPrice: { type: 'number', exclusiveMinimum: 0 },
+          discountedPrice: { type: 'number', exclusiveMinimum: 0 },
+          quantity: { type: 'integer', minimum: 0 },
+          startsAt: { type: 'string', format: 'date-time' },
+          expiresAt: { type: 'string', format: 'date-time' },
+          fulfillmentMethods: {
+            type: 'array',
+            items: { type: 'string', enum: ['DELIVERY', 'PICKUP'] },
+          },
+          status: { type: 'string', enum: ['ACTIVE', 'INACTIVE'] },
+        },
+      },
+      OrderRequest: {
+        type: 'object',
+        required: ['fulfillmentMethod', 'items'],
+        properties: {
+          fulfillmentMethod: { type: 'string', enum: ['DELIVERY', 'PICKUP'] },
+          deliveryAddress: { type: 'string' },
+          items: {
+            type: 'array',
+            minItems: 1,
+            items: {
+              type: 'object',
+              required: ['offerId', 'quantity'],
+              properties: {
+                offerId: { type: 'string', format: 'uuid' },
+                quantity: { type: 'integer', minimum: 1 },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+  paths: {
+    '/health': {
+      get: {
+        tags: ['Auth'],
+        summary: 'Vérifier l’état de l’API',
+        responses: {
+          '200': { description: 'API disponible' },
+          '503': { description: 'Base de données indisponible' },
+        },
+      },
+    },
+    '/auth/register': {
+      post: {
+        tags: ['Auth'],
+        summary: 'Créer un compte',
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { $ref: '#/components/schemas/RegisterRequest' } } },
+        },
+        responses: {
+          '201': { description: 'Compte créé' },
+          '400': { description: 'Données invalides', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
+          '409': { description: 'E-mail déjà utilisé' },
+        },
+      },
+    },
+    '/auth/login': {
+      post: {
+        tags: ['Auth'],
+        summary: 'Se connecter',
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { $ref: '#/components/schemas/LoginRequest' } } },
+        },
+        responses: {
+          '200': {
+            description: 'Connexion réussie',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/LoginResponse' } } },
+          },
+          '400': { description: 'Données invalides' },
+          '401': { description: 'Identifiants invalides' },
+        },
+      },
+    },
+    '/auth/me': {
+      get: {
+        tags: ['Auth'],
+        summary: 'Obtenir le compte courant',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': { description: 'Compte courant' },
+          '401': { description: 'Token absent ou invalide' },
+          '404': { description: 'Utilisateur introuvable' },
+        },
+      },
+    },
+    '/categories': {
+      get: {
+        tags: ['Categories'],
+        summary: 'Lister les catégories',
+        parameters: [
+          { name: 'page', in: 'query', schema: { type: 'integer', minimum: 1 } },
+          { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 100 } },
+        ],
+        responses: { '200': { description: 'Liste paginée' } },
+      },
+      post: {
+        tags: ['Categories'],
+        summary: 'Créer une catégorie',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { $ref: '#/components/schemas/CategoryRequest' } } },
+        },
+        responses: {
+          '201': { description: 'Catégorie créée' },
+          '400': { description: 'Données invalides' },
+          '401': { description: 'Authentification requise' },
+          '403': { description: 'Rôle insuffisant' },
+          '409': { description: 'Catégorie déjà existante' },
+        },
+      },
+    },
+    '/categories/{id}': {
+      put: {
+        tags: ['Categories'],
+        summary: 'Modifier une catégorie',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { $ref: '#/components/schemas/CategoryRequest' } } },
+        },
+        responses: {
+          '200': { description: 'Catégorie modifiée' },
+          '400': { description: 'Données invalides' },
+          '401': { description: 'Authentification requise' },
+          '403': { description: 'Rôle insuffisant' },
+          '404': { description: 'Catégorie introuvable' },
+          '409': { description: 'Conflit de nom' },
+        },
+      },
+      delete: {
+        tags: ['Categories'],
+        summary: 'Supprimer une catégorie',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
+        responses: {
+          '204': { description: 'Catégorie supprimée' },
+          '401': { description: 'Authentification requise' },
+          '403': { description: 'Rôle insuffisant' },
+          '404': { description: 'Catégorie introuvable' },
+        },
+      },
+    },
+    '/sellers/request': {
+      post: {
+        tags: ['Sellers'],
+        summary: 'Demander un profil vendeur',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { $ref: '#/components/schemas/SellerRequest' } } },
+        },
+        responses: {
+          '201': { description: 'Demande créée' },
+          '400': { description: 'Données invalides' },
+          '401': { description: 'Authentification requise' },
+        },
+      },
+    },
+    '/sellers/{id}/status': {
+      patch: {
+        tags: ['Sellers'],
+        summary: 'Approuver ou suspendre un vendeur',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['status'],
+                properties: { status: { type: 'string', enum: ['APPROVED', 'SUSPENDED'] } },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': { description: 'Statut modifié' },
+          '400': { description: 'Données invalides' },
+          '401': { description: 'Authentification requise' },
+          '403': { description: 'Rôle insuffisant' },
+          '404': { description: 'Vendeur introuvable' },
+        },
+      },
+    },
+    '/offers': {
+      get: {
+        tags: ['Offers'],
+        summary: 'Lister les offres disponibles',
+        parameters: [
+          { name: 'page', in: 'query', schema: { type: 'integer', minimum: 1 } },
+          { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 100 } },
+          { name: 'search', in: 'query', schema: { type: 'string' } },
+          { name: 'categoryId', in: 'query', schema: { type: 'string', format: 'uuid' } },
+          { name: 'city', in: 'query', schema: { type: 'string' } },
+          { name: 'maxPrice', in: 'query', schema: { type: 'number', minimum: 0 } },
+        ],
+        responses: { '200': { description: 'Liste paginée' } },
+      },
+      post: {
+        tags: ['Offers'],
+        summary: 'Créer une offre',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { $ref: '#/components/schemas/OfferRequest' } } },
+        },
+        responses: {
+          '201': { description: 'Offre créée' },
+          '400': { description: 'Données ou remise invalides' },
+          '401': { description: 'Authentification requise' },
+          '403': { description: 'Vendeur non approuvé ou rôle insuffisant' },
+          '404': { description: 'Catégorie introuvable' },
+        },
+      },
+    },
+    '/offers/{id}': {
+      get: {
+        tags: ['Offers'],
+        summary: 'Obtenir une offre',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
+        responses: {
+          '200': { description: 'Offre trouvée' },
+          '404': { description: 'Offre introuvable' },
+        },
+      },
+      put: {
+        tags: ['Offers'],
+        summary: 'Modifier une offre',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { $ref: '#/components/schemas/OfferRequest' } } },
+        },
+        responses: {
+          '200': { description: 'Offre modifiée' },
+          '400': { description: 'Données invalides' },
+          '401': { description: 'Authentification requise' },
+          '403': { description: 'Rôle insuffisant' },
+          '404': { description: 'Offre introuvable ou accès refusé' },
+        },
+      },
+      delete: {
+        tags: ['Offers'],
+        summary: 'Supprimer une offre',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
+        responses: {
+          '204': { description: 'Offre supprimée' },
+          '401': { description: 'Authentification requise' },
+          '403': { description: 'Rôle insuffisant' },
+          '404': { description: 'Offre introuvable ou accès refusé' },
+        },
+      },
+    },
+    '/orders/mine': {
+      get: {
+        tags: ['Orders'],
+        summary: 'Lister les commandes du client',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': { description: 'Liste des commandes' },
+          '401': { description: 'Authentification requise' },
+          '403': { description: 'Rôle insuffisant' },
+        },
+      },
+    },
+    '/orders': {
+      post: {
+        tags: ['Orders'],
+        summary: 'Créer une commande transactionnelle',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { $ref: '#/components/schemas/OrderRequest' } } },
+        },
+        responses: {
+          '201': { description: 'Commande créée' },
+          '400': { description: 'Données invalides' },
+          '401': { description: 'Authentification requise' },
+          '403': { description: 'Rôle insuffisant' },
+          '409': { description: 'Stock insuffisant ou offre indisponible' },
+          '500': { description: 'Erreur serveur' },
+        },
+      },
+    },
+    '/orders/{id}/status': {
+      patch: {
+        tags: ['Orders'],
+        summary: 'Changer le statut d’une commande',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['status'],
+                properties: {
+                  status: {
+                    type: 'string',
+                    enum: ['CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'OUT_FOR_DELIVERY', 'COMPLETED', 'CANCELLED'],
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': { description: 'Statut modifié' },
+          '400': { description: 'Données invalides' },
+          '401': { description: 'Authentification requise' },
+          '403': { description: 'Accès refusé' },
+          '404': { description: 'Commande introuvable' },
+          '409': { description: 'Transition interdite' },
+        },
+      },
+    },
+  },
+} as const;
