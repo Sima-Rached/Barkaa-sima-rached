@@ -42,6 +42,15 @@ L'API Express inclut:
 - Authentification: schéma Bearer JWT
 - Les statuts HTTP principaux sont décrits: 400, 401, 403, 404, 409, 201, 204 et 500
 
+## Phase 5 — Interface Angular
+
+- landing page Barkaa et navigation responsive;
+- marketplace alimenté par l'API avec recherche, catégorie, ville, prix maximum et pagination via l'URL;
+- page de détail d'offre et états de chargement, erreur et résultats vides;
+- connexion JWT, route `/account` protégée, interceptor Bearer et gestion centralisée des erreurs.
+
+Dans `frontend`, exécuter `npm run build` pour compiler le frontend et `npm test` pour lancer les tests Angular.
+
 ### Variables requises
 
 Copier `.env.example` vers `.env`, puis fournir au minimum un `JWT_SECRET` robuste.

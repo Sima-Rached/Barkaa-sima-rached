@@ -1,36 +1,15 @@
-import { AsyncPipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
-import { catchError, map, of } from 'rxjs';
-
-interface HealthResponse {
-  status: string;
-  service: string;
-  database: string;
-}
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ApiErrorService } from './core/api-error.service';
+import { AuthService } from './core/auth.service';
 
 @Component({
   selector: 'app-root',
-  imports: [AsyncPipe],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
 export class App {
-  private readonly http = inject(HttpClient);
-
-  protected readonly health$ = this.http.get<HealthResponse>('/api/health').pipe(
-    map((health) => ({
-      available: health.status === 'ok',
-      message:
-        health.database === 'connected'
-          ? 'API et PostgreSQL opérationnels'
-          : 'Base de données indisponible',
-    })),
-    catchError((error: unknown) =>
-      of({
-        available: false,
-        message: error instanceof Error ? error.message : 'API indisponible',
-      }),
-    ),
-  );
+  protected readonly auth = inject(AuthService);
+  protected readonly apiErrors = inject(ApiErrorService);
 }

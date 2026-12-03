@@ -62,4 +62,10 @@ Le sprint Phase 2 doit commencer par :
 - Swagger UI sera disponible à `/swagger`.
 - Le document OpenAPI sera disponible à `/swagger.json`.
 - Les routes, schémas, paramètres, réponses HTTP et JWT Bearer sont documentés.
-- Issue #11 placée en **In Review**.
+- Issue #11 est encore en **Backlog** sur le projet GitHub; la déplacer après validation.
+
+## Phase 5 — Interface Angular
+- Layout responsive, landing page, marketplace filtrable, détail d’offre, connexion et espace protégé implémentés.
+- Build de production réussi; les deux tests Angular passent avec Edge headless.
+- Issues GitHub Phase 5 à créer et ajouter au projet **Barkaa Scrum** après validation des tests.
+- État local : implémentation terminée, revue et synchronisation distantes en attente.

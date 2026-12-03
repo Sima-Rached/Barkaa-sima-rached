@@ -2,7 +2,7 @@
 
 ## Informations Scrum
 - **Produit** : Barkaa, marketplace alimentaire de proximité
-- **Sprint actif** : Phase 2 — Backend de base
+- **Sprint actif** : Phase 5 — Interface Angular
 - **Capacité indicative** : 5 issues prioritaires par sprint
 - **Définition de fini** : code testé, erreurs HTTP gérées, données validées, documentation mise à jour et issue liée à une Pull Request
 
@@ -183,6 +183,7 @@
 - La landing page présente les propositions de valeur de Barkaa.
 - Les composants standalone sont utilisés.
 - Une page d’erreur et un chargement cohérents sont prévus.
+- **Avancement local** : layout et landing page implémentés; build de production réussi.
 
 ### Issue 14 — Construire le marketplace et les filtres dans l’URL
 **Phase** : 5
@@ -191,10 +192,11 @@
 
 **Critères d’acceptation**
 - Les offres sont chargées depuis l’API.
-- Catégorie, ville, prix et disponibilité utilisent query params.
+- Recherche, catégorie, ville, prix maximum et pagination utilisent les query params.
 - Une page de détail affiche une offre.
 - Les états chargement, vide et erreur sont visibles.
 - La pagination est gérée côté Angular.
+- **Avancement local** : marketplace, filtres URL et détail d’offre implémentés; build de production réussi.
 
 ### Issue 15 — Ajouter les guards, l’interceptor JWT et les erreurs HTTP
 **Phase** : 5
@@ -207,6 +209,12 @@
 - Les réponses 401 et 403 ont un comportement cohérent.
 - Les erreurs HTTP sont centralisées.
 - L’état utilisateur utilise les Signals.
+- **Avancement local** : connexion, guard, interceptor et gestion centralisée implémentés; tests navigateur à valider.
+
+### État de validation — Phase 5
+- `npm run build` frontend réussit sans avertissement de budget CSS.
+- Les deux tests Angular passent avec Edge en mode headless.
+- Les issues GitHub Phase 5 et leur placement dans le projet restent à synchroniser.
 
 ## Epic 6 — Géolocalisation
 ### Issue 16 — Ajouter la recherche géographique de Grand Tunis

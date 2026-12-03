@@ -1,31 +1,36 @@
-<main class="page">
-  <section class="card" aria-labelledby="page-title">
-    <p class="eyebrow">Socle de développement</p>
-    <h1 id="page-title">Projet web prêt à démarrer</h1>
-    <p class="intro">
-      La base Angular, Express et PostgreSQL est configurée. Les fonctionnalités métier pourront
-      être ajoutées dans les prochaines phases.
-    </p>
+<header class="site-header">
+  <a class="brand" routerLink="/" aria-label="Barkaa, accueil">
+    <span class="brand__mark" aria-hidden="true">B</span>
+    <span>Barkaa</span>
+  </a>
 
-    @if (health$ | async; as health) {
-      <div
-        class="status"
-        [class.status--ok]="health.available"
-        [class.status--error]="!health.available"
-        role="status"
-      >
-        <span class="status__dot" aria-hidden="true"></span>
-        {{ health.message }}
-      </div>
+  <nav class="main-nav" aria-label="Navigation principale">
+    <a routerLink="/marketplace" routerLinkActive="is-active">Marketplace</a>
+    @if (auth.isAuthenticated()) {
+      <a routerLink="/account" routerLinkActive="is-active">Mon compte</a>
+      <button class="nav-button" type="button" (click)="auth.logout()">Déconnexion</button>
     } @else {
-      <div class="status" role="status">Vérification des services…</div>
+      <a routerLink="/login" routerLinkActive="is-active">Connexion</a>
     }
+  </nav>
+</header>
 
-    <ul class="stack" aria-label="Technologies">
-      <li>Angular</li>
-      <li>Express</li>
-      <li>PostgreSQL</li>
-      <li>Docker Compose</li>
-    </ul>
-  </section>
+@if (apiErrors.message(); as message) {
+  <div class="global-error" role="alert">
+    <span>{{ message }}</span>
+    <button type="button" (click)="apiErrors.clear()" aria-label="Fermer le message">×</button>
+  </div>
+}
+
+<main>
+  <router-outlet />
 </main>
+
+<footer class="site-footer">
+  <a class="brand brand--footer" routerLink="/">
+    <span class="brand__mark" aria-hidden="true">B</span>
+    <span>Barkaa</span>
+  </a>
+  <p>Les bons produits, près de chez vous.</p>
+  <span>© 2026 Barkaa</span>
+</footer>
