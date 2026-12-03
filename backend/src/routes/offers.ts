@@ -30,13 +30,73 @@ export function validateOfferPrice(
   return discountedPrice <= originalPrice * 0.7;
 }
 
+export interface OfferGeoFilters {
+  latitude: number;
+  longitude: number;
+  radiusKm: number;
+}
+
+export function parseGeoFilters(latitude: unknown, longitude: unknown, radiusKm: unknown) {
+  const hasLatitude = latitude !== undefined;
+  const hasLongitude = longitude !== undefined;
+  const hasRadius = radiusKm !== undefined;
+
+  if (!hasLatitude && !hasLongitude && !hasRadius) {
+    return { filters: null, error: null } as const;
+  }
+  if (!hasLatitude || !hasLongitude || typeof latitude !== 'string' || typeof longitude !== 'string') {
+    return { filters: null, error: 'Latitude and longitude must be provided together' } as const;
+  }
+  if (!latitude.trim() || !longitude.trim() || (typeof radiusKm === 'string' && !radiusKm.trim())) {
+    return { filters: null, error: 'Invalid geographic search parameters' } as const;
+  }
+  if (radiusKm !== undefined && typeof radiusKm !== 'string') {
+    return { filters: null, error: 'Invalid geographic search parameters' } as const;
+  }
+
+  const parsed = z.object({
+    latitude: z.number().min(-90).max(90),
+    longitude: z.number().min(-180).max(180),
+    radiusKm: z.number().min(1).max(100),
+  }).safeParse({
+    latitude: Number(latitude),
+    longitude: Number(longitude),
+    radiusKm: radiusKm === undefined || typeof radiusKm !== 'string' ? 25 : Number(radiusKm),
+  });
+
+  return parsed.success
+    ? { filters: parsed.data satisfies OfferGeoFilters, error: null } as const
+    : { filters: null, error: 'Invalid geographic search parameters' } as const;
+}
+
+const grandTunisBounds = {
+  minLatitude: 36.5,
+  maxLatitude: 37.1,
+  minLongitude: 9.5,
+  maxLongitude: 10.5,
+};
+
 offersRouter.get('/', async (request, response) => {
   const page = Math.max(1, Number(request.query['page'] ?? 1) || 1);
   const limit = Math.min(100, Math.max(1, Number(request.query['limit'] ?? 20) || 20));
   const search = String(request.query['search'] ?? '').trim();
   const categoryId = String(request.query['categoryId'] ?? '').trim();
   const city = String(request.query['city'] ?? '').trim();
+  const region = String(request.query['region'] ?? '').trim();
   const maxPrice = Number(request.query['maxPrice']);
+  const geo = parseGeoFilters(
+    request.query['latitude'],
+    request.query['longitude'],
+    request.query['radiusKm'],
+  );
+  if (geo.error) {
+    response.status(400).json({ error: geo.error });
+    return;
+  }
+  if (region && region !== 'grand-tunis') {
+    response.status(400).json({ error: 'Unsupported geographic region' });
+    return;
+  }
   const where = [
     `o.status = 'ACTIVE'`,
     `o.quantity > 0`,
@@ -62,6 +122,25 @@ offersRouter.get('/', async (request, response) => {
   if (Number.isFinite(maxPrice) && maxPrice >= 0) {
     where.push(`o.discounted_price <= ${addValue(maxPrice)}::numeric`);
   }
+  if (region === 'grand-tunis') {
+    where.push(
+      `(s.latitude BETWEEN ${grandTunisBounds.minLatitude} AND ${grandTunisBounds.maxLatitude}
+        AND s.longitude BETWEEN ${grandTunisBounds.minLongitude} AND ${grandTunisBounds.maxLongitude})`,
+    );
+  }
+  if (geo.filters) {
+    const latitude = addValue(geo.filters.latitude);
+    const longitude = addValue(geo.filters.longitude);
+    const radiusKm = addValue(geo.filters.radiusKm);
+    where.push(
+      `s.latitude IS NOT NULL AND s.longitude IS NOT NULL AND
+       6371 * ACOS(GREATEST(-1, LEAST(1,
+         SIN(RADIANS(s.latitude)) * SIN(RADIANS(${latitude})) +
+         COS(RADIANS(s.latitude)) * COS(RADIANS(${latitude})) *
+         COS(RADIANS(s.longitude - ${longitude}))
+       ))) <= ${radiusKm}`,
+    );
+  }
 
   const offset = (page - 1) * limit;
   const countParams = [...values];
@@ -75,7 +154,9 @@ offersRouter.get('/', async (request, response) => {
   const limitParam = addValue(limit);
   const offsetParam = addValue(offset);
   const itemsResult = await pool.query(
-    `SELECT o.*, c.name AS category_name, s.shop_name, s.city
+    `SELECT o.*, c.name AS category_name, s.shop_name, s.city,
+            ROUND(s.latitude::numeric, 2) AS latitude,
+            ROUND(s.longitude::numeric, 2) AS longitude
      FROM offers o
      JOIN categories c ON c.id = o.category_id
      JOIN sellers s ON s.id = o.seller_id

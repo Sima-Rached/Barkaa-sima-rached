@@ -69,3 +69,11 @@ Le sprint Phase 2 doit commencer par :
 - Build de production réussi; les deux tests Angular passent avec Edge headless.
 - Issues GitHub Phase 5 à créer et ajouter au projet **Barkaa Scrum** après validation des tests.
 - État local : implémentation terminée, revue et synchronisation distantes en attente.
+
+## Phase 6 — Géolocalisation et carte
+- Recherche par rayon autour de la position uniquement après clic; les coordonnées ne sont pas ajoutées à l’URL.
+- Filtres Grand Tunis et ville, rayon de 25 km, avec saisie de ville comme solution de repli.
+- Carte OpenStreetMap; positions d’offres arrondies à deux décimales et offres regroupées par zone.
+- L’approbation d’un vendeur exige désormais une ville; les coordonnées doivent être fournies par paire.
+- Issues GitHub Phase 6 et placement dans le projet à synchroniser après validation.
+- Builds et tests ciblés réussis; migration PostgreSQL ajoutée, mais non exécutée faute de Docker.

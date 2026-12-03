@@ -6,13 +6,21 @@ import type { AuthenticatedRequest } from '../types.js';
 
 export const sellersRouter = Router();
 
-const sellerRequestSchema = z.object({
+export const sellerRequestSchema = z.object({
   shopName: z.string().trim().min(1).max(150),
   phone: z.string().trim().max(30).optional(),
   address: z.string().trim().max(500).optional(),
   city: z.string().trim().max(100).optional(),
   latitude: z.number().min(-90).max(90).optional(),
   longitude: z.number().min(-180).max(180).optional(),
+}).superRefine((seller, context) => {
+  if ((seller.latitude === undefined) !== (seller.longitude === undefined)) {
+    context.addIssue({
+      code: 'custom',
+      message: 'Latitude and longitude must be provided together',
+      path: ['latitude'],
+    });
+  }
 });
 
 sellersRouter.post(
@@ -83,12 +91,17 @@ sellersRouter.patch(
     const seller = await pool.query(
       `UPDATE sellers
        SET status = $1, updated_at = NOW()
-       WHERE id = $2
-       RETURNING id, user_id, shop_name, status`,
+       WHERE id = $2 AND ($1 <> 'APPROVED' OR NULLIF(BTRIM(city), '') IS NOT NULL)
+       RETURNING id, user_id, shop_name, city, status`,
       [parsed.data.status, request.params['id']],
     );
     if (seller.rowCount === 0) {
-      response.status(404).json({ error: 'Seller not found' });
+      const existing = await pool.query('SELECT id FROM sellers WHERE id = $1', [request.params['id']]);
+      if (existing.rowCount === 0) {
+        response.status(404).json({ error: 'Seller not found' });
+        return;
+      }
+      response.status(409).json({ error: 'A city is required before approving a seller' });
       return;
     }
     response.json(seller.rows[0]);

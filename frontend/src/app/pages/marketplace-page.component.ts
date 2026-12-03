@@ -1,13 +1,19 @@
 import { AsyncPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, distinctUntilChanged, map, of, startWith, switchMap, tap } from 'rxjs';
+import { catchError, combineLatest, distinctUntilChanged, map, of, startWith, switchMap, tap, BehaviorSubject } from 'rxjs';
 import { CatalogService } from '../core/catalog.service';
 import type { Category, OfferPage } from '../core/models';
 import { OfferCardComponent } from '../shared/offer-card.component';
+import { OfferMapComponent } from '../shared/offer-map.component';
+
+interface LocationFilter {
+  latitude: string;
+  longitude: string;
+}
 
 interface MarketplaceState {
   loading: boolean;
@@ -17,7 +23,7 @@ interface MarketplaceState {
 
 @Component({
   selector: 'app-marketplace-page',
-  imports: [AsyncPipe, ReactiveFormsModule, RouterLink, OfferCardComponent],
+  imports: [AsyncPipe, ReactiveFormsModule, RouterLink, OfferCardComponent, OfferMapComponent],
   template: `
     <section class="marketplace">
       <div class="page-heading">
@@ -45,8 +51,15 @@ interface MarketplaceState {
           </select>
         </label>
         <label>
+          <span class="sr-only">Région</span>
+          <select formControlName="region">
+            <option value="">Toutes les régions</option>
+            <option value="grand-tunis">Grand Tunis</option>
+          </select>
+        </label>
+        <label>
           <span class="sr-only">Ville</span>
-          <input formControlName="city" placeholder="Ville" />
+          <input formControlName="city" placeholder="Ville (ex. La Marsa)" />
         </label>
         <label class="price-filter">
           <span class="sr-only">Prix maximum en dinars</span>
@@ -54,6 +67,17 @@ interface MarketplaceState {
         </label>
         <button class="button button--primary" type="submit">Filtrer</button>
       </form>
+      <div class="location-actions">
+        <button class="button button--outline" type="button" (click)="useCurrentLocation()">
+          Trouver autour de moi (25 km)
+        </button>
+        @if (hasLocationFilter()) {
+          <button class="text-button" type="button" (click)="clearLocation()">Retirer ma position</button>
+        }
+        @if (locationMessage()) {
+          <p role="status">{{ locationMessage() }}</p>
+        }
+      </div>
 
       @if (state(); as current) {
         @if (current.loading) {
@@ -77,6 +101,9 @@ interface MarketplaceState {
             <p><strong>{{ current.page?.pagination?.total }}</strong> offres à découvrir</p>
             <span>Des trouvailles ajoutées près de vous</span>
           </div>
+          @if (current.page; as page) {
+            <app-offer-map [offers]="page.items" />
+          }
           <div class="offer-grid">
             @for (offer of current.page?.items; track offer.id) {
               <app-offer-card [offer]="offer" />
@@ -104,7 +131,7 @@ interface MarketplaceState {
     h1 em { color: var(--green); font-style: normal; }
     .page-heading__intro { margin: .8rem 0 0; color: var(--muted); line-height: 1.6; }
     .back-link { color: var(--green-dark); font-size: .88rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
-    .filters { display: grid; grid-template-columns: minmax(12rem, 1.6fr) minmax(10rem, 1fr) minmax(8rem, .8fr) minmax(8rem, .8fr) auto; gap: .65rem; margin-bottom: 2rem; padding: .75rem; border: 1px solid var(--line); border-radius: .9rem; background: white; }
+    .filters { display: grid; grid-template-columns: minmax(12rem, 1.6fr) minmax(10rem, 1fr) minmax(9rem, 1fr) minmax(8rem, .8fr) minmax(8rem, .8fr) auto; gap: .65rem; margin-bottom: .8rem; padding: .75rem; border: 1px solid var(--line); border-radius: .9rem; background: white; }
     .filters label { display: flex; min-width: 0; align-items: center; gap: .45rem; }
     .filters input, .filters select { width: 100%; min-width: 0; height: 2.8rem; padding: 0 .75rem; border: 1px solid transparent; border-radius: .55rem; background: #f7f8f5; color: var(--ink); outline-color: #9dbc9c; }
     .filter-search { padding-left: .5rem; color: var(--green); font-size: 1.25rem; }
@@ -114,6 +141,9 @@ interface MarketplaceState {
     .button--primary:hover:not(:disabled) { background: var(--green-dark); }
     .button--outline { border: 1px solid var(--line); background: white; color: var(--green-dark); }
     .button:disabled { opacity: .5; cursor: not-allowed; }
+    .location-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.75rem; }
+    .location-actions p { margin: 0; color: var(--muted); font-size: .85rem; }
+    .text-button { padding: .5rem; border: 0; background: transparent; color: var(--green-dark); font-size: .85rem; font-weight: 700; cursor: pointer; }
     .results-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 0 1.15rem; color: var(--muted); font-size: .88rem; }
     .results-heading p { margin: 0; }
     .results-heading strong { color: var(--ink); }
@@ -138,10 +168,14 @@ export class MarketplacePageComponent {
   private readonly router = inject(Router);
   private readonly catalog = inject(CatalogService);
   private readonly formBuilder = inject(FormBuilder).nonNullable;
+  protected readonly locationFilter = new BehaviorSubject<LocationFilter | null>(null);
+  protected readonly locationMessage = signal('');
+  protected readonly hasLocationFilter = signal(false);
 
   protected readonly filterForm = this.formBuilder.group({
     search: '',
     categoryId: '',
+    region: '',
     city: '',
     maxPrice: '',
   });
@@ -149,19 +183,23 @@ export class MarketplacePageComponent {
   protected readonly categories$ = this.catalog.getCategories().pipe(catchError(() => of([] as Category[])));
 
   protected readonly state = toSignal(
-    this.route.queryParamMap.pipe(
-      map((params) => ({
+    combineLatest([this.route.queryParamMap, this.locationFilter]).pipe(
+      map(([params, location]) => ({
         search: params.get('search') ?? '',
         categoryId: params.get('categoryId') ?? '',
+        region: params.get('region') ?? '',
         city: params.get('city') ?? '',
         maxPrice: params.get('maxPrice') ?? '',
         page: params.get('page') ?? '1',
         limit: '12',
         refresh: params.get('refresh') ?? '',
+        latitude: location?.latitude ?? '',
+        longitude: location?.longitude ?? '',
+        radiusKm: location ? '25' : '',
       })),
       distinctUntilChanged((previous, current) => JSON.stringify(previous) === JSON.stringify(current)),
-      tap(({ search, categoryId, city, maxPrice }) =>
-        this.filterForm.patchValue({ search, categoryId, city, maxPrice }, { emitEvent: false }),
+      tap(({ search, categoryId, region, city, maxPrice }) =>
+        this.filterForm.patchValue({ search, categoryId, region, city, maxPrice }, { emitEvent: false }),
       ),
       switchMap(({ refresh: _refresh, ...filters }) =>
         this.catalog.getOffers(filters).pipe(
@@ -190,12 +228,48 @@ export class MarketplacePageComponent {
   }
 
   protected clearFilters() {
-    this.filterForm.reset({ search: '', categoryId: '', city: '', maxPrice: '' });
+    this.filterForm.reset({ search: '', categoryId: '', region: '', city: '', maxPrice: '' });
+    this.clearLocation();
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { search: null, categoryId: null, city: null, maxPrice: null, page: null },
+      queryParams: { search: null, categoryId: null, region: null, city: null, maxPrice: null, page: null },
       queryParamsHandling: 'merge',
     });
+  }
+
+  protected useCurrentLocation() {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      this.locationMessage.set('La géolocalisation est indisponible. Saisissez votre ville pour filtrer les offres.');
+      return;
+    }
+
+    this.locationMessage.set('Recherche de votre position…');
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        this.locationFilter.next({
+          latitude: String(coords.latitude),
+          longitude: String(coords.longitude),
+        });
+        this.hasLocationFilter.set(true);
+        this.filterForm.patchValue({ city: '' });
+        this.locationMessage.set('Offres recherchées dans un rayon de 25 km autour de vous.');
+        void this.router.navigate([], {
+          relativeTo: this.route,
+          queryParams: { city: null, page: 1 },
+          queryParamsHandling: 'merge',
+        });
+      },
+      () => {
+        this.locationMessage.set('Position non disponible. Vous pouvez saisir votre ville manuellement.');
+      },
+      { enableHighAccuracy: false, maximumAge: 60_000, timeout: 10_000 },
+    );
+  }
+
+  protected clearLocation() {
+    this.locationFilter.next(null);
+    this.hasLocationFilter.set(false);
+    this.locationMessage.set('');
   }
 
   protected reload() {

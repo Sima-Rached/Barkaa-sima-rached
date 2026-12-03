@@ -14,6 +14,8 @@ interface ApiOffer {
   category_name: string;
   shop_name: string;
   city: string | null;
+  latitude: number | string | null;
+  longitude: number | string | null;
   fulfillment_methods: string[];
   images?: Array<{ id: string; url: string; alt_text: string | null }>;
 }
@@ -71,6 +73,8 @@ export class CatalogService {
       categoryName: offer.category_name,
       shopName: offer.shop_name,
       city: offer.city,
+      latitude: offer.latitude == null ? null : Number(offer.latitude),
+      longitude: offer.longitude == null ? null : Number(offer.longitude),
       fulfillmentMethods: offer.fulfillment_methods ?? [],
       images: (offer.images ?? []).map((image) => ({
         id: image.id,

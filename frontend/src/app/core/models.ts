@@ -9,6 +9,8 @@ export interface Offer {
   categoryName: string;
   shopName: string;
   city: string | null;
+  latitude: number | null;
+  longitude: number | null;
   fulfillmentMethods: string[];
   images: OfferImage[];
 }

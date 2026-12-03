@@ -2,7 +2,7 @@
 
 ## Informations Scrum
 - **Produit** : Barkaa, marketplace alimentaire de proximité
-- **Sprint actif** : Phase 5 — Interface Angular
+- **Sprint actif** : Phase 6 — Géolocalisation et carte
 - **Capacité indicative** : 5 issues prioritaires par sprint
 - **Définition de fini** : code testé, erreurs HTTP gérées, données validées, documentation mise à jour et issue liée à une Pull Request
 
@@ -238,6 +238,13 @@
 - Une carte affiche les offres ou vendeurs disponibles.
 - Les marqueurs ne révèlent pas d’adresse privée inutile.
 - Un état sans carte/géolocalisation reste utilisable.
+
+### État d’avancement — Phase 6
+- Recherche autour de la position après action explicite, rayon par défaut de 25 km.
+- Filtre Grand Tunis basé sur les coordonnées; fallback manuel par ville si la géolocalisation est refusée.
+- Carte OpenStreetMap avec marqueurs agrégés et coordonnées arrondies à deux décimales; la ville est requise avant approbation vendeur.
+- Builds backend/frontend réussis; 10 tests backend et 2 tests frontend passent.
+- Migration PostgreSQL ajoutée mais non exécutée ici; synchronisation des issues GitHub à faire.
 
 ## Epic 7 — Panier et commandes
 ### Issue 18 — Implémenter le panier avec Signals

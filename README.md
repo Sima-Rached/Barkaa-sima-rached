@@ -51,6 +51,13 @@ L'API Express inclut:
 
 Dans `frontend`, exécuter `npm run build` pour compiler le frontend et `npm test` pour lancer les tests Angular.
 
+## Phase 6 — Géolocalisation
+
+- La marketplace peut rechercher autour de la position après clic explicite; la permission est facultative.
+- Sans accès à la position, la recherche par ville reste disponible.
+- Le filtre Grand Tunis utilise une zone géographique approximative et les offres géolocalisées sont affichées sur une carte OpenStreetMap.
+- Les marqueurs sont arrondis à deux décimales et regroupés par zone; l’API limite la recherche par rayon à 100 km (25 km par défaut).
+
 ### Variables requises
 
 Copier `.env.example` vers `.env`, puis fournir au minimum un `JWT_SECRET` robuste.

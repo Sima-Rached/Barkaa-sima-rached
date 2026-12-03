@@ -32,7 +32,7 @@ app.use(
 async function runMigrations() {
   const currentDirectory = dirname(fileURLToPath(import.meta.url));
   const migrationsDirectory = join(currentDirectory, '..', 'migrations');
-  for (const migrationName of ['001_phase2.sql', '002_phase3.sql']) {
+  for (const migrationName of ['001_phase2.sql', '002_phase3.sql', '003_phase6.sql']) {
     const migration = await readFile(join(migrationsDirectory, migrationName), 'utf8');
     await pool.query(migration);
   }
