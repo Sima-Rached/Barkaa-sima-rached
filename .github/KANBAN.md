@@ -77,3 +77,10 @@ Le sprint Phase 2 doit commencer par :
 - L’approbation d’un vendeur exige désormais une ville; les coordonnées doivent être fournies par paire.
 - Issues GitHub Phase 6 et placement dans le projet à synchroniser après validation.
 - Builds et tests ciblés réussis; migration PostgreSQL ajoutée, mais non exécutée faute de Docker.
+
+## Phase 7 — Panier et commandes
+- Panier réactif avec Signals, limites de stock et panier mono-vendeur; modes de réception incompatibles refusés.
+- Checkout protégé avec retrait/livraison, adresse requise pour la livraison et simulation clairement sans débit réel.
+- Historique des commandes accessible aux clients; commandes et prix restent validés par l’API.
+- Builds backend/frontend réussis; 13 tests backend et 5 tests frontend passent.
+- Issues GitHub Phase 7 à créer et ajouter au projet **Barkaa Scrum** après validation.

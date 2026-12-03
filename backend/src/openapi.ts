@@ -106,7 +106,10 @@ export const openApiDocument = {
         required: ['fulfillmentMethod', 'items'],
         properties: {
           fulfillmentMethod: { type: 'string', enum: ['DELIVERY', 'PICKUP'] },
-          deliveryAddress: { type: 'string' },
+          deliveryAddress: {
+            type: 'string',
+            description: 'Obligatoire lorsque fulfillmentMethod vaut DELIVERY.',
+          },
           items: {
             type: 'array',
             minItems: 1,
@@ -384,9 +387,9 @@ export const openApiDocument = {
         summary: 'Lister les commandes du client',
         security: [{ bearerAuth: [] }],
         responses: {
-          '200': { description: 'Liste des commandes' },
+          '200': { description: 'Commandes et lignes de commande du client' },
           '401': { description: 'Authentification requise' },
-          '403': { description: 'Rôle insuffisant' },
+          '403': { description: 'Réservé aux clients' },
         },
       },
     },

@@ -1,5 +1,6 @@
 export interface Offer {
   id: string;
+  sellerId: string;
   title: string;
   description: string | null;
   originalPrice: number;
@@ -48,4 +49,35 @@ export interface LoginResponse {
   accessToken: string;
   tokenType: 'Bearer';
   user: User;
+}
+
+export type FulfillmentMethod = 'DELIVERY' | 'PICKUP';
+
+export type OrderStatus =
+  | 'PENDING'
+  | 'CONFIRMED'
+  | 'PREPARING'
+  | 'READY_FOR_PICKUP'
+  | 'OUT_FOR_DELIVERY'
+  | 'COMPLETED'
+  | 'CANCELLED';
+
+export interface OrderItem {
+  id: string;
+  offerId: string;
+  offerTitle: string;
+  shopName: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+}
+
+export interface Order {
+  id: string;
+  fulfillmentMethod: FulfillmentMethod;
+  deliveryAddress: string | null;
+  status: OrderStatus;
+  totalAmount: number;
+  createdAt: string;
+  items: OrderItem[];
 }

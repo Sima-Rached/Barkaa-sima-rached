@@ -9,13 +9,16 @@ import { AuthService } from '../core/auth.service';
     <section class="account">
       <p class="eyebrow">Votre espace Barkaa</p>
       <h1>Bienvenue{{ auth.user()?.firstName ? ', ' + auth.user()?.firstName : '' }}.</h1>
-      <p class="intro">Votre session est sécurisée. Les commandes et préférences seront ajoutées dans les prochaines phases.</p>
+      <p class="intro">Retrouvez vos informations de compte et suivez les commandes passées sur Barkaa.</p>
       @if (auth.user(); as user) {
         <div class="account-card">
           <span class="account-avatar" aria-hidden="true">{{ user.firstName.slice(0, 1) }}</span>
           <div><strong>{{ user.firstName }} {{ user.lastName }}</strong><p>{{ user.email }}</p></div>
           <span class="role">{{ user.role }}</span>
         </div>
+      }
+      @if (auth.user()?.role === 'CUSTOMER') {
+        <a class="button button--secondary" routerLink="/orders">Consulter mes commandes</a>
       }
       <a class="button" routerLink="/marketplace">Découvrir les offres</a>
     </section>
@@ -32,6 +35,7 @@ import { AuthService } from '../core/auth.service';
     .account-card p { margin: .25rem 0 0; color: var(--muted); font-size: .88rem; }
     .role { margin-left: auto; color: var(--green); font-size: .75rem; font-weight: 800; }
     .button { display: inline-flex; min-height: 2.8rem; align-items: center; margin-top: 1.25rem; padding: .65rem 1rem; border-radius: .65rem; background: var(--green); color: white; font-weight: 750; text-decoration: none; }
+    .button--secondary { margin-right: .6rem; background: var(--green-pale); color: var(--green-dark); }
     @media (max-width: 480px) { .account { width: min(100% - 2rem, 50rem); padding-top: 2.5rem; } }
   `,
 })

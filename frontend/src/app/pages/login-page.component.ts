@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 
 @Component({
@@ -67,6 +67,7 @@ import { AuthService } from '../core/auth.service';
 })
 export class LoginPageComponent {
   private readonly auth = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly formBuilder = inject(FormBuilder).nonNullable;
 
@@ -87,7 +88,12 @@ export class LoginPageComponent {
     this.submitting.set(true);
     const { email, password } = this.form.getRawValue();
     this.auth.login(email, password).subscribe({
-      next: () => void this.router.navigateByUrl('/account'),
+      next: () => {
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        const destination =
+          returnUrl?.startsWith('/') && !returnUrl.startsWith('//') ? returnUrl : '/account';
+        void this.router.navigateByUrl(destination);
+      },
       error: (error: unknown) => {
         this.error.set(
           error instanceof Error ? error.message : 'La connexion a échoué. Réessayez.',

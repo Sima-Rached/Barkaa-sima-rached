@@ -121,16 +121,22 @@
   }
 
   .site-header {
+    flex-wrap: wrap;
+    gap: 0.75rem;
     min-height: 4.5rem;
+    padding: 0.75rem 0;
   }
 
   .main-nav {
-    gap: 0.85rem;
+    flex: 1;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.65rem;
   }
 
   .main-nav a,
   .nav-button {
-    font-size: 0.82rem;
+    font-size: 0.75rem;
   }
 
   .site-footer {

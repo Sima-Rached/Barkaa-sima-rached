@@ -2,7 +2,7 @@
 
 ## Informations Scrum
 - **Produit** : Barkaa, marketplace alimentaire de proximité
-- **Sprint actif** : Phase 6 — Géolocalisation et carte
+- **Sprint actif** : Phase 7 — Panier et commandes
 - **Capacité indicative** : 5 issues prioritaires par sprint
 - **Définition de fini** : code testé, erreurs HTTP gérées, données validées, documentation mise à jour et issue liée à une Pull Request
 
@@ -257,6 +257,7 @@
 - Les quantités sont limitées au stock disponible.
 - Les totaux sont indicatifs jusqu’au recalcul backend.
 - Les offres expirées ou indisponibles sont retirées ou bloquées.
+- Le panier ne mélange pas les vendeurs ni les modes de réception incompatibles.
 
 ### Issue 19 — Implémenter checkout, paiement simulé et historique
 **Phase** : 7
@@ -269,6 +270,13 @@
 - Le paiement est clairement identifié comme une simulation.
 - L’historique affiche les commandes du client.
 - Les adresses privées ne sont pas exposées dans les vues publiques.
+
+### État d’avancement — Phase 7
+- Panier Signal, quantités contrôlées par stock et compatibilité vendeur/mode de réception.
+- Checkout pickup/livraison, adresse obligatoire pour livraison, confirmation de simulation sans paiement réel.
+- Historique client connecté avec lignes, commerçant, total et statut de commande.
+- Builds backend/frontend réussis; 13 tests backend et 5 tests frontend passent.
+- Issues GitHub Phase 7 à synchroniser dans le projet distant.
 
 ## Epic 8 — Dashboards
 ### Issue 20 — Ajouter les dashboards client, vendeur et administrateur

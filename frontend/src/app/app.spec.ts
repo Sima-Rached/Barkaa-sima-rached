@@ -22,6 +22,7 @@ describe('App', () => {
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.brand')?.textContent).toContain('Barkaa');
+    expect(compiled.querySelector('a[href="/cart"]')?.textContent).toContain('Panier (0)');
     expect(compiled.querySelector('router-outlet')).toBeTruthy();
   });
 });

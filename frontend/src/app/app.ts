@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ApiErrorService } from './core/api-error.service';
 import { AuthService } from './core/auth.service';
+import { CartService } from './core/cart.service';
 
 @Component({
   selector: 'app-root',
@@ -11,5 +12,6 @@ import { AuthService } from './core/auth.service';
 })
 export class App {
   protected readonly auth = inject(AuthService);
+  protected readonly cart = inject(CartService);
   protected readonly apiErrors = inject(ApiErrorService);
 }

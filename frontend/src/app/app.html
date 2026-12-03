@@ -6,8 +6,12 @@
 
   <nav class="main-nav" aria-label="Navigation principale">
     <a routerLink="/marketplace" routerLinkActive="is-active">Marketplace</a>
+    <a routerLink="/cart" routerLinkActive="is-active">Panier ({{ cart.count() }})</a>
     @if (auth.isAuthenticated()) {
       <a routerLink="/account" routerLinkActive="is-active">Mon compte</a>
+      @if (auth.user()?.role === 'CUSTOMER') {
+        <a routerLink="/orders" routerLinkActive="is-active">Commandes</a>
+      }
       <button class="nav-button" type="button" (click)="auth.logout()">Déconnexion</button>
     } @else {
       <a routerLink="/login" routerLinkActive="is-active">Connexion</a>

@@ -58,6 +58,14 @@ Dans `frontend`, exécuter `npm run build` pour compiler le frontend et `npm tes
 - Le filtre Grand Tunis utilise une zone géographique approximative et les offres géolocalisées sont affichées sur une carte OpenStreetMap.
 - Les marqueurs sont arrondis à deux décimales et regroupés par zone; l’API limite la recherche par rayon à 100 km (25 km par défaut).
 
+## Phase 7 — Panier et commandes
+
+- panier Angular géré par Signals, quantités limitées au stock connu et offres d’un même vendeur;
+- checkout avec retrait ou livraison; l’adresse est obligatoire pour la livraison;
+- paiement explicitement simulé, sans collecte ni débit de données bancaires;
+- historique client depuis `GET /api/orders/mine`, avec lignes, totaux et statuts;
+- le backend revérifie le stock, le prix et les modes de réception au moment de créer la commande.
+
 ### Variables requises
 
 Copier `.env.example` vers `.env`, puis fournir au minimum un `JWT_SECRET` robuste.

@@ -6,7 +6,7 @@ import type { AuthenticatedRequest } from '../types.js';
 
 export const ordersRouter = Router();
 
-const createOrderSchema = z.object({
+export const createOrderSchema = z.object({
   fulfillmentMethod: z.enum(['DELIVERY', 'PICKUP']),
   deliveryAddress: z.string().trim().max(500).optional(),
   items: z
@@ -17,9 +17,24 @@ const createOrderSchema = z.object({
       }),
     )
     .min(1),
+}).superRefine((order, context) => {
+  if (order.fulfillmentMethod === 'DELIVERY' && !order.deliveryAddress) {
+    context.addIssue({
+      code: 'custom',
+      message: 'A delivery address is required for delivery orders',
+      path: ['deliveryAddress'],
+    });
+  }
 });
 
 class OrderConflictError extends Error {}
+
+export function offerSupportsFulfillment(
+  availableMethods: string[],
+  requestedMethod: 'DELIVERY' | 'PICKUP',
+) {
+  return availableMethods.includes(requestedMethod);
+}
 
 ordersRouter.post(
   '/',
@@ -63,6 +78,7 @@ ordersRouter.post(
               seller_id: string;
               quantity: number;
               status: string;
+              fulfillment_methods: string[];
               starts_at: Date;
               expires_at: Date;
               discounted_price: string;
@@ -78,6 +94,9 @@ ordersRouter.post(
           offer.expires_at <= new Date()
         ) {
           throw new OrderConflictError('Offer is unavailable');
+        }
+        if (!offerSupportsFulfillment(offer.fulfillment_methods, parsed.data.fulfillmentMethod)) {
+          throw new OrderConflictError('Selected fulfillment method is unavailable for an offer');
         }
         if (offer.quantity < item.quantity) {
           throw new OrderConflictError('Insufficient stock');
@@ -180,6 +199,8 @@ ordersRouter.get(
                 json_agg(json_build_object(
                   'id', oi.id,
                   'offerId', oi.offer_id,
+                  'offerTitle', offers.title,
+                  'shopName', sellers.shop_name,
                   'quantity', oi.quantity,
                   'unitPrice', oi.unit_price,
                   'lineTotal', oi.line_total
@@ -188,6 +209,8 @@ ordersRouter.get(
               ) AS items
        FROM orders o
        LEFT JOIN order_items oi ON oi.order_id = o.id
+       LEFT JOIN offers ON offers.id = oi.offer_id
+       LEFT JOIN sellers ON sellers.id = offers.seller_id
        WHERE o.customer_id = $1
        GROUP BY o.id
        ORDER BY o.created_at DESC`,

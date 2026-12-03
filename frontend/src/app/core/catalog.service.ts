@@ -5,6 +5,7 @@ import type { Category, Offer, OfferPage } from './models';
 
 interface ApiOffer {
   id: string;
+  seller_id: string;
   title: string;
   description: string | null;
   original_price: string | number;
@@ -64,6 +65,7 @@ export class CatalogService {
   private mapOffer(offer: ApiOffer): Offer {
     return {
       id: offer.id,
+      sellerId: offer.seller_id,
       title: offer.title,
       description: offer.description,
       originalPrice: Number(offer.original_price),

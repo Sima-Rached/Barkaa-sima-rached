@@ -1,10 +1,11 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { CatalogService } from '../core/catalog.service';
+import { CartService } from '../core/cart.service';
 import type { Offer } from '../core/models';
 
 interface OfferDetailState {
@@ -49,8 +50,16 @@ interface OfferDetailState {
                 <p><span aria-hidden="true">◷</span> Offre valable jusqu’au <strong>{{ current.offer.expiresAt | date: 'd MMMM y' }}</strong></p>
                 <p><span aria-hidden="true">⌖</span> {{ current.offer.fulfillmentMethods.join(' · ') || 'Retrait en magasin' }}</p>
               </div>
-              <p class="checkout-note">La commande et le paiement seront disponibles dans une prochaine étape.</p>
-              <a class="button button--primary" routerLink="/marketplace">Continuer à explorer</a>
+              @if (cartMessage()) { <p class="checkout-note" role="status">{{ cartMessage() }}</p> }
+              <button
+                class="button button--primary"
+                type="button"
+                [disabled]="current.offer.quantity < 1"
+                (click)="addToCart(current.offer)"
+              >
+                {{ current.offer.quantity > 0 ? 'Ajouter au panier' : 'Offre épuisée' }}
+              </button>
+              <a class="continue-link" routerLink="/marketplace">Continuer à explorer</a>
             </div>
           </article>
         }
@@ -78,6 +87,7 @@ interface OfferDetailState {
     .detail-facts p { display: flex; align-items: center; gap: .6rem; margin: 0; color: var(--ink-soft); font-size: .92rem; }
     .detail-facts span { color: var(--green); font-size: 1.15rem; }
     .checkout-note { margin: .4rem 0 1rem; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+    .continue-link { display: inline-block; margin-left: .8rem; color: var(--green-dark); font-size: .9rem; font-weight: 700; text-decoration: none; }
     .button { display: inline-flex; min-height: 2.9rem; align-items: center; justify-content: center; padding: .7rem 1.15rem; border: 0; border-radius: .65rem; background: var(--green); color: white; font-weight: 750; text-decoration: none; }
     .button:hover { background: var(--green-dark); }
     .detail-state { display: flex; min-height: 24rem; align-items: center; justify-content: center; flex-direction: column; border: 1px dashed #cbd6c7; border-radius: 1rem; background: #f8faf5; text-align: center; }
@@ -92,7 +102,10 @@ interface OfferDetailState {
 })
 export class OfferDetailPageComponent {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly catalog = inject(CatalogService);
+  private readonly cart = inject(CartService);
+  protected readonly cartMessage = signal('');
 
   protected readonly state = toSignal(
     this.route.paramMap.pipe(
@@ -135,5 +148,22 @@ export class OfferDetailPageComponent {
     if (text.includes('légume') || text.includes('legume') || text.includes('salade')) return '🥬';
     if (text.includes('lait') || text.includes('fromage') || text.includes('yaourt')) return '🧀';
     return '🧺';
+  }
+
+  protected addToCart(offer: Offer) {
+    const result = this.cart.add(offer);
+    if (result === 'added') {
+      void this.router.navigateByUrl('/cart');
+      return;
+    }
+    this.cartMessage.set(
+      result === 'seller-conflict'
+        ? 'Terminez ou videz votre panier avant de choisir un autre commerçant.'
+        : result === 'stock-limit'
+          ? 'La quantité maximale disponible est déjà dans votre panier.'
+          : result === 'fulfillment-conflict'
+            ? 'Cette offre ne partage aucun mode de réception avec votre panier.'
+            : 'Cette offre n’a plus de stock disponible.',
+    );
   }
 }
