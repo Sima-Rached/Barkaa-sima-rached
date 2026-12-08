@@ -23,8 +23,8 @@ import type { Offer } from '../core/models';
         <p class="offer-card__seller">{{ offer().shopName }} @if (offer().city) { <span>· {{ offer().city }}</span> }</p>
         <div class="offer-card__bottom">
           <p class="offer-card__price">
-            <strong>{{ offer().discountedPrice | number: '1.2-2' }} <small>DT</small></strong>
-            <del>{{ offer().originalPrice | number: '1.2-2' }} DT</del>
+            <strong>{{ offer().discountedPrice | number: '1.2-2' }} <small>TND</small></strong>
+            <del>{{ offer().originalPrice | number: '1.2-2' }} TND</del>
           </p>
           <span class="offer-card__expiry">Jusqu’au {{ offer().expiresAt | date: 'd MMM' }}</span>
         </div>

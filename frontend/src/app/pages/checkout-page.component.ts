@@ -157,6 +157,10 @@ export class CheckoutPageComponent implements OnInit {
     if (this.submitting() || this.cart.lines().length === 0) {
       return;
     }
+    if (this.cart.lines().some((line) => this.cart.isExpired(line.offer))) {
+      this.error.set('Une offre est terminée. Retirez-la du panier avant de commander.');
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;

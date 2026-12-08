@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseGeoFilters, validateOfferPrice } from './offers.js';
+import { parseGeoFilters, parseMinimumDiscount, validateOfferPrice } from './offers.js';
 
 test('offer discount accepts exactly 30 percent', () => {
   assert.equal(validateOfferPrice(100, 70), true);
@@ -8,6 +8,13 @@ test('offer discount accepts exactly 30 percent', () => {
 
 test('offer discount rejects less than 30 percent', () => {
   assert.equal(validateOfferPrice(100, 75), false);
+});
+
+test('minimum discount accepts values from 0 to 100 and rejects invalid values', () => {
+  assert.deepEqual(parseMinimumDiscount('50'), { value: 50, error: null });
+  assert.deepEqual(parseMinimumDiscount(undefined), { value: null, error: null });
+  assert.deepEqual(parseMinimumDiscount('101'), { value: null, error: 'Invalid minimum discount' });
+  assert.deepEqual(parseMinimumDiscount('abc'), { value: null, error: 'Invalid minimum discount' });
 });
 
 test('geographic search defaults to a 25 km radius', () => {

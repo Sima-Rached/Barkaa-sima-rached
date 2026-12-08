@@ -30,6 +30,19 @@ export function validateOfferPrice(
   return discountedPrice <= originalPrice * 0.7;
 }
 
+export function parseMinimumDiscount(value: unknown) {
+  if (value === undefined || value === '') {
+    return { value: null, error: null } as const;
+  }
+  if (typeof value !== 'string' || value.trim() === '') {
+    return { value: null, error: 'Invalid minimum discount' } as const;
+  }
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 && parsed <= 100
+    ? { value: parsed, error: null } as const
+    : { value: null, error: 'Invalid minimum discount' } as const;
+}
+
 export interface OfferGeoFilters {
   latitude: number;
   longitude: number;
@@ -84,6 +97,7 @@ offersRouter.get('/', async (request, response) => {
   const city = String(request.query['city'] ?? '').trim();
   const region = String(request.query['region'] ?? '').trim();
   const maxPrice = Number(request.query['maxPrice']);
+  const minDiscountFilter = parseMinimumDiscount(request.query['minDiscount']);
   const geo = parseGeoFilters(
     request.query['latitude'],
     request.query['longitude'],
@@ -91,6 +105,10 @@ offersRouter.get('/', async (request, response) => {
   );
   if (geo.error) {
     response.status(400).json({ error: geo.error });
+    return;
+  }
+  if (minDiscountFilter.error) {
+    response.status(400).json({ error: minDiscountFilter.error });
     return;
   }
   if (region && region !== 'grand-tunis') {
@@ -121,6 +139,12 @@ offersRouter.get('/', async (request, response) => {
   }
   if (Number.isFinite(maxPrice) && maxPrice >= 0) {
     where.push(`o.discounted_price <= ${addValue(maxPrice)}::numeric`);
+  }
+  if (minDiscountFilter.value !== null) {
+    where.push(
+      `o.original_price > 0 AND
+       ((o.original_price - o.discounted_price) * 100 / NULLIF(o.original_price, 0)) >= ${addValue(minDiscountFilter.value)}::numeric`,
+    );
   }
   if (region === 'grand-tunis') {
     where.push(

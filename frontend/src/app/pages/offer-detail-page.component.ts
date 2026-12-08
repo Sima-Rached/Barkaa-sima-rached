@@ -41,6 +41,11 @@ interface OfferDetailState {
               <p class="eyebrow">{{ current.offer.shopName }} @if (current.offer.city) { · {{ current.offer.city }} }</p>
               <h1>{{ current.offer.title }}</h1>
               <p class="offer-info__description">{{ current.offer.description || 'Un bon produit proposé par votre commerçant de proximité.' }}</p>
+              @if (current.offer.kind === 'box') {
+                <p>Box · {{ current.offer.itemMin }}–{{ current.offer.itemMax }} articles</p>
+                <p>Contenu possible : {{ current.offer.possibleItems?.join(', ') }}</p>
+                <p>Allergènes : {{ current.offer.allergens?.length ? current.offer.allergens?.join(', ') : 'aucun déclaré' }}</p>
+              }
               <div class="price">
                 <strong>{{ current.offer.discountedPrice | number: '1.2-2' }} <small>DT</small></strong>
                 <del>{{ current.offer.originalPrice | number: '1.2-2' }} DT</del>
@@ -54,10 +59,10 @@ interface OfferDetailState {
               <button
                 class="button button--primary"
                 type="button"
-                [disabled]="current.offer.quantity < 1"
+                [disabled]="current.offer.quantity < 1 || cart.isExpired(current.offer)"
                 (click)="addToCart(current.offer)"
               >
-                {{ current.offer.quantity > 0 ? 'Ajouter au panier' : 'Offre épuisée' }}
+                {{ cart.isExpired(current.offer) ? 'Terminée' : current.offer.quantity > 0 ? 'Ajouter au panier' : 'Offre épuisée' }}
               </button>
               <a class="continue-link" routerLink="/marketplace">Continuer à explorer</a>
             </div>
@@ -104,7 +109,7 @@ export class OfferDetailPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly catalog = inject(CatalogService);
-  private readonly cart = inject(CartService);
+  protected readonly cart = inject(CartService);
   protected readonly cartMessage = signal('');
 
   protected readonly state = toSignal(
@@ -157,7 +162,9 @@ export class OfferDetailPageComponent {
       return;
     }
     this.cartMessage.set(
-      result === 'seller-conflict'
+      result === 'expired'
+        ? 'Cette offre est terminée.'
+        : result === 'seller-conflict'
         ? 'Terminez ou videz votre panier avant de choisir un autre commerçant.'
         : result === 'stock-limit'
           ? 'La quantité maximale disponible est déjà dans votre panier.'

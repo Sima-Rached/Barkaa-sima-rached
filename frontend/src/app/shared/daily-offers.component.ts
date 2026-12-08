@@ -1,0 +1,50 @@
+import { DecimalPipe } from '@angular/common';
+import { Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import type { Offer } from '../core/models';
+import { offerIllustration } from '../core/offer-illustration';
+
+@Component({
+  selector: 'app-daily-offers',
+  imports: [DecimalPipe, RouterLink],
+  template: `
+    <section class="daily-section" aria-labelledby="daily-title">
+      <h2 class="section-chip" id="daily-title">Offres Du Jour</h2>
+      <div class="daily-grid">
+        @for (offer of offers().slice(0, 2); track offer.id) {
+          <a class="daily-card" [routerLink]="['/offers', offer.id]" [attr.aria-label]="'Voir l’offre ' + offer.title">
+            <span class="discount-star">{{ discount(offer) }}<small>%</small></span>
+            @if (illustration(offer); as image) {
+              <img class="daily-image" [src]="image.src" [alt]="image.alt" />
+            } @else {
+              <span class="daily-image-placeholder">Image indisponible</span>
+            }
+            <span class="daily-copy">
+              <strong>{{ offer.title }}</strong>
+              @if (offer.description) { <span>{{ offer.description }}</span> }
+              <span class="daily-price"><del>{{ offer.originalPrice | number: '1.0-2' }} TND</del> {{ offer.discountedPrice | number: '1.0-2' }} TND</span>
+            </span>
+          </a>
+        } @empty {
+          <div class="daily-empty">Aucune offre du jour disponible.</div>
+        }
+      </div>
+    </section>
+  `,
+})
+export class DailyOffersComponent {
+  /** Stable featured offers (unfiltered); only the first two are displayed. */
+  readonly offers = input<Offer[]>([]);
+
+  protected discount(offer: Offer) {
+    return offer.originalPrice > 0
+      ? Math.round((1 - offer.discountedPrice / offer.originalPrice) * 100)
+      : 0;
+  }
+
+  protected illustration(offer: Offer) {
+    return offer.images[0]
+      ? { src: offer.images[0].url, alt: offer.images[0].altText || offer.title }
+      : offerIllustration(offer);
+  }
+}

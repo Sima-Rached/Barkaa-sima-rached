@@ -100,3 +100,10 @@ Le sprint Phase 2 doit commencer par :
 - Test d’intégration PostgreSQL réel isolé dans un schéma temporaire; non exécuté localement car aucun service PostgreSQL/Docker n’est disponible.
 - Résultats : backend 16 réussis; Angular 13 réussis; E2E Edge 1 réussi. Le test PostgreSQL réel est explicitement ignoré sans `TEST_DATABASE_URL`.
 - État local : intégration PostgreSQL à exécuter sur une base de test avec `TEST_DATABASE_URL`; issue GitHub Phase 9 à synchroniser.
+
+## Phase 10 — Production et déploiement
+- Compose orchestre PostgreSQL, API et frontend avec healthchecks; Nginx sert la SPA et proxyfie `/api/`.
+- L’API exige un `JWT_SECRET` robuste en production et son image exécute Node sous un utilisateur non-root.
+- Seed de démonstration idempotent protégé par `ALLOW_DEMO_SEED=true` et un mot de passe fourni hors du dépôt.
+- README décrit ports, variables, démarrage, persistance du volume et seed de développement; rapport et présentation ajoutés dans `docs/`.
+- Build backend et frontend, tests backend (20 réussis), tests Angular (13 réussis), parcours E2E Edge (1 réussi, capture produite) et parsing statique du Compose réussis; test Docker bloqué localement car Docker Desktop n’est pas disponible.

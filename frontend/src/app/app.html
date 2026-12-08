@@ -1,22 +1,45 @@
-<header class="site-header">
-  <a class="brand" routerLink="/" aria-label="Barkaa, accueil">
-    <span class="brand__mark" aria-hidden="true">B</span>
-    <span>Barkaa</span>
-  </a>
+<header class="site-header" [class.site-header--landing]="isLanding()">
+  <div class="site-header__inner">
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-label="Ouvrir le menu"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="primary-navigation"
+      (click)="toggleMenu()"
+    >
+      <span></span><span></span><span></span>
+    </button>
+    <a class="brand" routerLink="/" aria-label="Barkaa, accueil">
+      <span class="brand__mark" aria-hidden="true"><span class="brand__mark-default">B</span><span class="brand__mark-arabic">ب</span></span>
+      <span>Barkaa</span>
+    </a>
+    <a class="header-categories" routerLink="/" fragment="categories">Catégories</a>
+    <form class="header-search" role="search" (submit)="search($event)">
+      <button type="submit" aria-label="Rechercher">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+      </button>
+      <label class="sr-only" for="header-search-input">Rechercher une offre</label>
+      <input id="header-search-input" name="search" autocomplete="off" />
+    </form>
 
-  <nav class="main-nav" aria-label="Navigation principale">
-    <a routerLink="/marketplace" routerLinkActive="is-active">Marketplace</a>
-    <a routerLink="/cart" routerLinkActive="is-active">Panier ({{ cart.count() }})</a>
-    @if (auth.isAuthenticated()) {
-      <a routerLink="/account" routerLinkActive="is-active">Mon compte</a>
-      @if (auth.user()?.role === 'CUSTOMER') {
-        <a routerLink="/orders" routerLinkActive="is-active">Commandes</a>
+    <nav id="primary-navigation" class="main-nav" [class.is-open]="menuOpen()" aria-label="Navigation principale">
+      <a routerLink="/marketplace" routerLinkActive="is-active" (click)="closeMenu()">Marketplace</a>
+      <a routerLink="/cart" routerLinkActive="is-active" (click)="closeMenu()">Panier <span class="cart-count">({{ cart.count() }})</span></a>
+      @if (auth.isAuthenticated()) {
+        <a routerLink="/account" routerLinkActive="is-active" (click)="closeMenu()">Mon compte</a>
+        @if (auth.user()?.role === 'CUSTOMER') {
+          <a routerLink="/orders" routerLinkActive="is-active" (click)="closeMenu()">Commandes</a>
+        }
+        <button class="nav-button" type="button" (click)="auth.logout()">Déconnexion</button>
+      } @else {
+        <a routerLink="/login" routerLinkActive="is-active" (click)="closeMenu()">Connexion</a>
       }
-      <button class="nav-button" type="button" (click)="auth.logout()">Déconnexion</button>
-    } @else {
-      <a routerLink="/login" routerLinkActive="is-active">Connexion</a>
-    }
-  </nav>
+    </nav>
+    <a class="account-link" [routerLink]="auth.isAuthenticated() ? '/account' : '/login'" aria-label="Mon compte">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="9" r="3.1"></circle><path d="M5.5 19c.9-3 3.1-4.5 6.5-4.5s5.6 1.5 6.5 4.5"></path></svg>
+    </a>
+  </div>
 </header>
 
 @if (apiErrors.message(); as message) {
@@ -31,10 +54,56 @@
 </main>
 
 <footer class="site-footer">
-  <a class="brand brand--footer" routerLink="/">
-    <span class="brand__mark" aria-hidden="true">B</span>
-    <span>Barkaa</span>
-  </a>
-  <p>Les bons produits, près de chez vous.</p>
-  <span>© 2026 Barkaa</span>
+  <div class="site-footer__main">
+    <section class="footer-brand" aria-label="Barkaa">
+      <a class="brand brand--footer" routerLink="/" aria-label="Barkaa, accueil">
+        <span class="brand__mark" aria-hidden="true">B</span>
+        <span>Barkaa</span>
+      </a>
+      <p class="footer-mission">Les invendus frais de votre quartier, à prix réduit.</p>
+      <a class="footer-seller" routerLink="/register">Devenir vendeur partenaire</a>
+    </section>
+
+    <nav class="footer-column footer-column--about" aria-labelledby="footer-about-title">
+      <h2 id="footer-about-title">À propos</h2>
+      <ul>
+        <li><a routerLink="/notre-histoire">Notre histoire</a></li>
+        <li><a routerLink="/comment-ca-marche">Comment ça marche</a></li>
+        <li><a routerLink="/impact-anti-gaspillage">Impact anti-gaspillage</a></li>
+      </ul>
+    </nav>
+
+    <nav class="footer-column footer-column--help" aria-labelledby="footer-help-title">
+      <h2 id="footer-help-title">Aide</h2>
+      <ul>
+        <li><a routerLink="/faq">FAQ</a></li>
+        <li><a routerLink="/contact">Contact</a></li>
+        <li><a routerLink="/conditions">Conditions d’utilisation</a></li>
+        <li><a routerLink="/confidentialite">Politique de confidentialité</a></li>
+        <li><a routerLink="/mentions-legales">Mentions légales</a></li>
+      </ul>
+    </nav>
+
+    <section class="footer-contact" aria-labelledby="footer-contact-title">
+      <h2 id="footer-contact-title">Contact</h2>
+      <address>
+        <p class="footer-contact__line">Grand Tunis</p>
+        <p class="footer-contact__line">[téléphone à définir]</p>
+        <p class="footer-contact__line">[email à définir]</p>
+      </address>
+      <ul class="footer-social" aria-label="Réseaux sociaux">
+        <li><a href="#" aria-label="Barkaa sur Facebook">Facebook</a></li>
+        <li><a href="#" aria-label="Barkaa sur Instagram">Instagram</a></li>
+        <li><a href="#" aria-label="Barkaa sur TikTok">TikTok</a></li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="site-footer__bottom">
+    <span class="footer-copyright">© 2026 Barkaa</span>
+    <div class="footer-language" role="group" aria-label="Choix de la langue">
+      <button type="button" class="footer-language__option is-active" lang="fr" aria-pressed="true">FR</button>
+      <button type="button" class="footer-language__option" lang="ar" aria-pressed="false" disabled title="Version arabe bientôt disponible">AR</button>
+    </div>
+  </div>
 </footer>

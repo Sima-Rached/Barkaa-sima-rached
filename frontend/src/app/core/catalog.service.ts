@@ -1,7 +1,19 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
-import { map } from 'rxjs';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
+import { Injectable, InjectionToken, inject, signal } from '@angular/core';
+import { Observable, catchError, map, of, throwError } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { SUPPRESS_GLOBAL_ERROR } from './api.interceptor';
+import { DEMO_CATEGORIES, filterDemoOffers, getDemoOffer, isDemoId } from './demo-offers';
 import type { Category, Offer, OfferPage } from './models';
+
+/** Surchargeable (ex. tests) ; par defaut environment.useDemoData. */
+export const CATALOG_USE_DEMO_DATA = new InjectionToken<boolean>('CATALOG_USE_DEMO_DATA', {
+  providedIn: 'root',
+  factory: () => environment.useDemoData,
+});
+
+// Cles de pagination : ne comptent pas comme des filtres.
+const PAGINATION_KEYS = new Set(['page', 'limit']);
 
 interface ApiOffer {
   id: string;
@@ -29,14 +41,27 @@ interface ApiOfferPage {
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
   private readonly http = inject(HttpClient);
+  private readonly useDemoData = inject(CATALOG_USE_DEMO_DATA);
+  readonly usingFallback = signal(false);
 
-  getCategories() {
-    return this.http
-      .get<{ items: Category[] }>('/api/categories')
-      .pipe(map((result) => result.items));
+  getCategories(): Observable<Category[]> {
+    if (this.useDemoData) {
+      return of(this.demoCategories());
+    }
+    return this.http.get<{ items: Category[] }>('/api/categories', { context: new HttpContext().set(SUPPRESS_GLOBAL_ERROR, true) }).pipe(
+      map((result) => (result.items?.length ? result.items : this.demoCategories())),
+      catchError(() => of(this.demoCategories())),
+    );
   }
 
-  getOffers(filters: Record<string, string>) {
+  getOffers(filters: Record<string, string>): Observable<OfferPage> {
+    if (this.useDemoData) {
+      return of(filterDemoOffers(filters));
+    }
+
+    const unfiltered = !Object.entries(filters).some(
+      ([key, value]) => !PAGINATION_KEYS.has(key) && !!value,
+    );
     let params = new HttpParams();
     for (const [key, value] of Object.entries(filters)) {
       if (value) {
@@ -45,7 +70,7 @@ export class CatalogService {
     }
 
     return this.http
-      .get<ApiOfferPage>('/api/offers', { params })
+      .get<ApiOfferPage>('/api/offers', { params, context: new HttpContext().set(SUPPRESS_GLOBAL_ERROR, true) })
       .pipe(
         map(
           (page): OfferPage => ({
@@ -53,13 +78,34 @@ export class CatalogService {
             items: page.items.map((offer) => this.mapOffer(offer)),
           }),
         ),
+        // Un resultat filtre vide reste vide ; seul un catalogue reellement vide bascule en demo.
+        map((page) => {
+          if (unfiltered && page.items.length === 0 && !page.pagination?.total) {
+            this.usingFallback.set(true);
+            return filterDemoOffers(filters);
+          }
+          this.usingFallback.set(false);
+          return page;
+        }),
+        catchError(() => {
+          this.usingFallback.set(true);
+          return of(filterDemoOffers(filters));
+        }),
       );
   }
 
-  getOffer(id: string) {
+  getOffer(id: string): Observable<Offer> {
+    if (isDemoId(id)) {
+      const demo = getDemoOffer(id);
+      return demo ? of(demo) : throwError(() => new Error(`Offre de démonstration introuvable : ${id}`));
+    }
     return this.http
       .get<ApiOffer>(`/api/offers/${encodeURIComponent(id)}`)
       .pipe(map((offer) => this.mapOffer(offer)));
+  }
+
+  private demoCategories(): Category[] {
+    return DEMO_CATEGORIES.map(({ id, name, slug }) => ({ id, name, slug }));
   }
 
   private mapOffer(offer: ApiOffer): Offer {

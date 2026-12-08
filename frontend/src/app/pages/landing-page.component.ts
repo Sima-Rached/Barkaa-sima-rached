@@ -1,105 +1,268 @@
-import { Component, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, inject } from '@angular/core';
+import { ActivatedRoute, Router, type ParamMap } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, distinctUntilChanged, map, of, shareReplay, startWith, switchMap } from 'rxjs';
+import { CatalogService } from '../core/catalog.service';
+import { environment } from '../../environments/environment';
+import type { Category, Offer } from '../core/models';
+import { CategoryCarouselComponent } from '../shared/category-carousel.component';
+
+import { DailyOffersComponent } from '../shared/daily-offers.component';
+import { FilterBarComponent, type LandingFilters } from '../shared/filter-bar.component';
+import { LandingHeroComponent } from '../shared/landing-hero.component';
+import { OfferGridComponent } from '../shared/offer-grid.component';
+import { VendorCarouselComponent } from '../shared/vendor-carousel.component';
+
+interface LandingState {
+  loading: boolean;
+  offers: Offer[];
+  total: number;
+  error: string | null;
+}
+
+interface CategoriesState {
+  items: Category[];
+  error: string | null;
+}
+
+const EMPTY_FILTERS: LandingFilters = {
+  search: '',
+  city: '',
+  categoryId: '',
+  region: '',
+  maxPrice: '',
+  minDiscount: '',
+  sellerId: '',
+  availableToday: '',
+};
+
+const CATALOG_LIMIT = '100';
+
+function filtersFrom(params: ParamMap): LandingFilters {
+  return {
+    search: params.get('search') ?? '',
+    city: params.get('city') ?? '',
+    categoryId: params.get('categoryId') ?? '',
+    region: params.get('region') ?? '',
+    maxPrice: params.get('maxPrice') ?? '',
+    minDiscount: params.get('minDiscount') ?? '',
+    sellerId: params.get('sellerId') ?? '',
+    availableToday: params.get('availableToday') === 'true' ? 'true' : '',
+  };
+}
 
 @Component({
   selector: 'app-landing-page',
-  imports: [RouterLink],
+  imports: [
+    CategoryCarouselComponent,
+
+    DailyOffersComponent,
+    FilterBarComponent,
+    LandingHeroComponent,
+    OfferGridComponent,
+    VendorCarouselComponent,
+  ],
   template: `
-    <section class="hero">
-      <div class="hero__copy">
-        <p class="eyebrow"><span aria-hidden="true">✳</span> Le marché de proximité</p>
-        <h1>De bons produits.<br /><em>De belles économies.</em></h1>
-        <p class="hero__intro">
-          Découvrez les invendus de qualité des commerçants près de chez vous et donnez-leur une
-          seconde chance.
-        </p>
-        <form class="hero-search" (submit)="search($event)">
-          <label class="sr-only" for="hero-city">Votre ville</label>
-          <span aria-hidden="true">⌖</span>
-          <input id="hero-city" name="city" placeholder="Votre ville, ex. Tunis" />
-          <button class="button button--primary" type="submit">Explorer les offres</button>
-        </form>
-        <a class="text-link" routerLink="/marketplace">Voir toutes les offres <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="hero-art" aria-label="Illustration de produits frais">
-        <div class="hero-art__sun"></div>
-        <div class="hero-art__note">Mieux manger,<br />moins gaspiller.</div>
-        <div class="produce-card produce-card--one"><span aria-hidden="true">🍊</span><small>Frais du jour</small></div>
-        <div class="produce-card produce-card--two"><span aria-hidden="true">🥖</span><small>Chez le boulanger</small></div>
-        <div class="produce-card produce-card--three"><span aria-hidden="true">🥬</span><small>Récolte locale</small></div>
-        <span class="hero-art__leaf hero-art__leaf--one" aria-hidden="true">✿</span>
-        <span class="hero-art__leaf hero-art__leaf--two" aria-hidden="true">✳</span>
-      </div>
-    </section>
+    <app-landing-hero />
 
-    <section class="benefits" aria-label="Les avantages Barkaa">
-      <article>
-        <span class="benefit-icon" aria-hidden="true">♡</span>
-        <div><h2>Bon pour vous</h2><p>Des produits de qualité à prix doux.</p></div>
-      </article>
-      <article>
-        <span class="benefit-icon" aria-hidden="true">↗</span>
-        <div><h2>Bon pour la planète</h2><p>Chaque panier sauvé compte.</p></div>
-      </article>
-      <article>
-        <span class="benefit-icon" aria-hidden="true">⌖</span>
-        <div><h2>Bon tout près</h2><p>Soutenez les commerces de votre quartier.</p></div>
-      </article>
-    </section>
+    <div class="landing-content">
+      @if (demoData) {
+        <p class="demo-banner" role="status">Données de démonstration</p>
+      } @else if (catalog.usingFallback()) {
+        <p class="demo-banner" role="status">Catalogue fictif de secours</p>
+      }
+      <app-category-carousel
+        [categories]="categoriesState().items"
+        [selectedCategoryId]="filters().categoryId"
+        (categorySelected)="selectCategory($event)"
+      />
+      @if (categoriesState().error) {
+        <p class="inline-error" role="status">{{ categoriesState().error }}</p>
+      }
 
-    <section class="callout">
-      <div>
-        <p class="eyebrow">Prêt à découvrir ?</p>
-        <h2>Votre prochain coup de cœur est tout près.</h2>
+      <div class="seller-daily-row">
+        <app-vendor-carousel
+          [offers]="catalogState().offers"
+          [selectedSellerId]="filters().sellerId"
+          (vendorSelected)="selectVendor($event)"
+        />
+        <app-daily-offers [offers]="featuredOffers()" />
       </div>
-      <a class="button button--light" routerLink="/marketplace">Découvrir le marché <span aria-hidden="true">→</span></a>
-    </section>
-  `,
-  styles: `
-    :host { display: block; }
-    .hero { width: min(100% - 3rem, 76rem); min-height: 34rem; display: grid; grid-template-columns: 1.08fr .92fr; align-items: center; gap: 2rem; margin: 0 auto; padding: 3.5rem 0 4rem; }
-    .hero__copy { position: relative; z-index: 1; }
-    h1 { margin: 0; font-size: clamp(3rem, 6vw, 5.2rem); line-height: .99; letter-spacing: -.075em; }
-    h1 em { color: var(--green); font-style: normal; }
-    .hero__intro { max-width: 34rem; margin: 1.45rem 0 1.7rem; color: var(--ink-soft); font-size: 1.08rem; line-height: 1.7; }
-    .hero-search { display: flex; align-items: center; gap: .65rem; max-width: 36rem; padding: .45rem; border: 1px solid var(--line); border-radius: .9rem; background: white; box-shadow: 0 .6rem 2rem rgb(26 56 33 / 6%); }
-    .hero-search > span { padding-left: .55rem; color: var(--green); font-size: 1.2rem; }
-    .hero-search input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--ink); }
-    .text-link { display: inline-flex; gap: .5rem; margin-top: 1.2rem; color: var(--green-dark); font-size: .93rem; font-weight: 700; text-decoration: none; }
-    .hero-art { position: relative; min-height: 26rem; overflow: hidden; border-radius: 48% 48% 1.5rem 1.5rem; background: #e8efe2; }
-    .hero-art__sun { position: absolute; width: 19rem; aspect-ratio: 1; top: 2rem; left: 50%; transform: translateX(-50%); border-radius: 50%; background: #f5d992; }
-    .hero-art__note { position: absolute; z-index: 2; top: 3.3rem; left: 50%; transform: translateX(-50%) rotate(-5deg); color: #355a3b; font-family: Georgia, serif; font-size: 1.55rem; font-style: italic; line-height: 1.1; text-align: center; }
-    .produce-card { position: absolute; z-index: 3; display: grid; width: 9.3rem; height: 10.2rem; place-items: center; align-content: center; gap: .7rem; border: 1px solid rgb(255 255 255 / 70%); border-radius: 1rem; background: #fffefa; box-shadow: 0 1rem 2.5rem rgb(36 57 37 / 13%); transform: rotate(-8deg); }
-    .produce-card span { font-size: 3.8rem; }
-    .produce-card small { color: var(--ink-soft); font-weight: 700; }
-    .produce-card--one { top: 9rem; left: 9%; }
-    .produce-card--two { top: 12.5rem; right: 7%; transform: rotate(7deg); }
-    .produce-card--three { bottom: 1.1rem; left: 34%; transform: rotate(-2deg); }
-    .hero-art__leaf { position: absolute; color: #5a8256; }
-    .hero-art__leaf--one { top: 7rem; right: 18%; font-size: 2rem; }
-    .hero-art__leaf--two { bottom: 6rem; left: 12%; font-size: 2.3rem; }
-    .benefits { width: min(100% - 3rem, 76rem); display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 0 auto 4rem; padding: 1.7rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-    .benefits article { display: flex; align-items: center; gap: 1rem; }
-    .benefit-icon { display: grid; width: 2.7rem; aspect-ratio: 1; flex: 0 0 auto; place-items: center; border-radius: .85rem; background: var(--green-pale); color: var(--green); font-size: 1.35rem; font-weight: 800; }
-    .benefits h2 { margin: 0 0 .3rem; font-size: .98rem; }
-    .benefits p { margin: 0; color: var(--muted); font-size: .85rem; }
-    .callout { width: min(100% - 3rem, 76rem); display: flex; align-items: center; justify-content: space-between; gap: 2rem; margin: 0 auto 2rem; padding: 2.2rem 2.5rem; border-radius: 1.2rem; background: var(--green); color: white; }
-    .callout .eyebrow { margin-bottom: .65rem; color: #d7e8d2; }
-    .callout h2 { max-width: 35rem; margin: 0; font-size: clamp(1.5rem, 3vw, 2.4rem); letter-spacing: -.045em; }
-    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
-    @media (max-width: 760px) { .hero { grid-template-columns: 1fr; gap: 2.5rem; padding-top: 3rem; } .hero-art { width: min(100%, 30rem); min-height: 25rem; justify-self: center; } .benefits { grid-template-columns: 1fr; gap: 1.2rem; } .callout { align-items: flex-start; flex-direction: column; padding: 1.6rem; } }
-    @media (max-width: 480px) { .hero, .benefits, .callout { width: min(100% - 2rem, 76rem); } .hero-search { align-items: stretch; flex-wrap: wrap; } .hero-search input { width: calc(100% - 3rem); min-height: 2.5rem; } .hero-search .button { width: 100%; } .hero-art { min-height: 22rem; } .hero-art__sun { width: 16rem; } .produce-card { width: 7.6rem; height: 8.5rem; } .produce-card span { font-size: 3rem; } .produce-card--one { left: 5%; } .produce-card--two { right: 4%; } }
+
+      <app-filter-bar
+        [categories]="categoriesState().items"
+        [filters]="filters()"
+        (filtersChange)="applyFilters($event)"
+      />
+
+      @if (offersState(); as current) {
+        @if (current.loading) {
+          <section class="offer-loading" aria-label="Chargement des offres" aria-busy="true">
+            <p class="sr-only">Chargement des offres…</p>
+            <div class="skeleton-grid">
+              @for (placeholder of skeletons; track placeholder) {
+                <div class="offer-skeleton" aria-hidden="true">
+                  <span></span><i></i><i></i><b></b>
+                </div>
+              }
+            </div>
+          </section>
+        } @else if (current.error) {
+          <section class="landing-state landing-state--error" role="alert">
+            <h2>Les offres ne sont pas disponibles pour le moment</h2>
+            <p>{{ current.error }}</p>
+            <button type="button" class="state-button" (click)="retry()">Réessayer</button>
+          </section>
+        } @else if (current.offers.length === 0) {
+          <section class="landing-state">
+            <h2>Aucune offre pour ces critères</h2>
+            <p>Essayez une autre ville ou élargissez vos filtres.</p>
+            <button type="button" class="state-button" (click)="clearFilters()">Élargir les filtres</button>
+          </section>
+        } @else {
+          <div class="offers-heading">
+            <h2>Les offres près de vous</h2>
+            <span>{{ current.total }} offre{{ current.total > 1 ? 's' : '' }}</span>
+          </div>
+          <app-offer-grid [offers]="current.offers" />
+        }
+      }
+    </div>
   `,
 })
 export class LandingPageComponent {
+  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  protected readonly catalog = inject(CatalogService);
+  protected readonly skeletons = [1, 2, 3, 4];
+  protected readonly demoData = !!(environment as { useDemoData?: boolean }).useDemoData;
 
-  search(event: SubmitEvent) {
-    event.preventDefault();
-    const form = event.currentTarget as HTMLFormElement;
-    const city = new FormData(form).get('city')?.toString().trim() ?? '';
-    void this.router.navigate(['/marketplace'], {
-      queryParams: city ? { city } : {},
+  private readonly filters$ = this.route.queryParamMap.pipe(
+    map(filtersFrom),
+    distinctUntilChanged((first, second) => JSON.stringify(first) === JSON.stringify(second)),
+    shareReplay({ bufferSize: 1, refCount: true }),
+  );
+
+  protected readonly filters = toSignal(this.filters$, { initialValue: EMPTY_FILTERS });
+
+  protected readonly categoriesState = toSignal(
+    this.catalog.getCategories().pipe(
+      map((items): CategoriesState => ({ items, error: null })),
+      catchError(() =>
+        of({
+          items: [],
+          error: 'Les catégories ne sont pas disponibles. Les offres restent consultables.',
+        } satisfies CategoriesState),
+      ),
+    ),
+    { initialValue: { items: [], error: null } as CategoriesState },
+  );
+
+  protected readonly offersState = toSignal(
+    this.route.queryParamMap.pipe(
+      map((params) => ({
+        filters: filtersFrom(params),
+        refresh: params.get('refresh') ?? '',
+      })),
+      distinctUntilChanged((first, second) => JSON.stringify(first) === JSON.stringify(second)),
+      switchMap(({ filters }) =>
+        this.catalog.getOffers({
+          ...filters,
+          page: '1',
+          limit: CATALOG_LIMIT,
+        }).pipe(
+          map((page): LandingState => ({
+            loading: false,
+            offers: page.items,
+            total: page.pagination.total,
+            error: null,
+          })),
+          startWith({ loading: true, offers: [], total: 0, error: null } satisfies LandingState),
+          catchError((error: unknown) =>
+            of({
+              loading: false,
+              offers: [],
+              total: 0,
+              error: this.errorMessage(error),
+            } satisfies LandingState),
+          ),
+        ),
+      ),
+    ),
+    { initialValue: { loading: true, offers: [], total: 0, error: null } as LandingState },
+  );
+
+  /** Unfiltered catalog: keeps vendor list and featured offers stable. */
+  protected readonly catalogState = toSignal(
+    this.route.queryParamMap.pipe(
+      map((params) => params.get('refresh') ?? ''),
+      distinctUntilChanged(),
+      switchMap(() =>
+        this.catalog.getOffers({ page: '1', limit: CATALOG_LIMIT }).pipe(
+          map((page) => ({ offers: page.items })),
+          catchError(() => of({ offers: [] as Offer[] })),
+        ),
+      ),
+    ),
+    { initialValue: { offers: [] as Offer[] } },
+  );
+
+  protected readonly featuredOffers = computed(() => {
+    const offers = this.catalogState().offers;
+    const featured = ['Vegetable Mix', 'Mystery Dessert Box'].map((title) => offers.find((offer) => offer.title === title));
+    return featured.every((offer) => offer !== undefined) ? featured as Offer[] : offers.slice(0, 2);
+  });
+
+  protected selectVendor(sellerId: string) {
+    this.applyFilters({ ...this.filters(), sellerId });
+  }
+
+  protected applyFilters(filters: LandingFilters) {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: this.queryParams(filters),
     });
+  }
+
+  protected selectCategory(selection: { id: string; label: string }) {
+    this.applyFilters({
+      ...this.filters(),
+      search: selection.id ? '' : selection.label,
+      categoryId: selection.id,
+    });
+  }
+
+  protected clearFilters() {
+    this.applyFilters(EMPTY_FILTERS);
+  }
+
+  protected retry() {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { refresh: Date.now() },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  private queryParams(filters: LandingFilters) {
+    return {
+      search: filters.search || null,
+      city: filters.city || null,
+      categoryId: filters.categoryId || null,
+      region: filters.region || null,
+      maxPrice: filters.maxPrice || null,
+      minDiscount: filters.minDiscount || null,
+      sellerId: filters.sellerId || null,
+      availableToday: filters.availableToday || null,
+      refresh: null,
+    };
+  }
+
+  private errorMessage(error: unknown) {
+    if (error instanceof HttpErrorResponse && error.status === 0) {
+      return 'Le serveur est injoignable. Vérifiez que l’API est démarrée.';
+    }
+    return error instanceof Error ? error.message : 'Une erreur inattendue est survenue.';
   }
 }

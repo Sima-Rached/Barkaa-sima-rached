@@ -28,7 +28,7 @@ import { AuthService } from '../core/auth.service';
             {{ submitting() ? 'Connexion…' : 'Se connecter' }}
           </button>
         </form>
-        <p class="login-card__foot">Pas encore de compte ? <span>L’inscription arrive bientôt.</span></p>
+        <p class="login-card__foot">Pas encore de compte ? <a routerLink="/register">Créer un compte</a></p>
         <a class="back-link" routerLink="/marketplace">← Retour au marché</a>
       </div>
       <aside class="login-aside">
@@ -54,7 +54,7 @@ import { AuthService } from '../core/auth.service';
     .button:hover:not(:disabled) { background: var(--green-dark); }
     .button:disabled { opacity: .5; cursor: not-allowed; }
     .login-card__foot { margin: 1.3rem 0 .75rem; color: var(--muted); font-size: .82rem; }
-    .login-card__foot span { color: var(--ink-soft); }
+    .login-card__foot a { color: var(--green-dark); font-weight: 750; }
     .back-link { color: var(--green-dark); font-size: .85rem; font-weight: 700; text-decoration: none; }
     .login-aside { display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 2rem; background: linear-gradient(145deg, #edf3e6, #dce9d5); text-align: center; }
     .login-aside > span { font-size: 6rem; filter: drop-shadow(0 .8rem .7rem rgb(35 55 38 / 12%)); }

@@ -14,6 +14,15 @@ export interface Offer {
   longitude: number | null;
   fulfillmentMethods: string[];
   images: OfferImage[];
+  categoryId?: string;
+  kind?: 'box' | 'article';
+  itemMin?: number;
+  itemMax?: number;
+  possibleItems?: string[];
+  allergens?: string[];
+  region?: string;
+  distanceKm?: number;
+  validityDate?: string;
 }
 
 export interface OfferImage {

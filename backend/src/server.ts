@@ -10,9 +10,11 @@ import { sellersRouter } from './routes/sellers.js';
 import { offersRouter } from './routes/offers.js';
 import { ordersRouter } from './routes/orders.js';
 import { dashboardRouter } from './routes/dashboard.js';
+import { contactRouter } from './routes/contact.js';
 import { openApiDocument } from './openapi.js';
 
 const port = Number(process.env['PORT'] ?? 3000);
+const host = process.env['HOST'] ?? '0.0.0.0';
 const app = express();
 
 app.disable('x-powered-by');
@@ -33,7 +35,12 @@ app.use(
 async function runMigrations() {
   const currentDirectory = dirname(fileURLToPath(import.meta.url));
   const migrationsDirectory = join(currentDirectory, '..', 'migrations');
-  for (const migrationName of ['001_phase2.sql', '002_phase3.sql', '003_phase6.sql']) {
+  for (const migrationName of [
+    '001_phase2.sql',
+    '002_phase3.sql',
+    '003_phase6.sql',
+    '004_contact_messages.sql',
+  ]) {
     const migration = await readFile(join(migrationsDirectory, migrationName), 'utf8');
     await pool.query(migration);
   }
@@ -63,6 +70,7 @@ app.use('/api/sellers', sellersRouter);
 app.use('/api/offers', offersRouter);
 app.use('/api/orders', ordersRouter);
 app.use('/api/dashboard', dashboardRouter);
+app.use('/api/contact', contactRouter);
 
 app.use((_request, response) => {
   response.status(404).json({ error: 'Route not found' });
@@ -85,8 +93,8 @@ app.use(
 
 await runMigrations();
 
-const server = app.listen(port, '0.0.0.0', () => {
-  console.log(`API listening on port ${port}`);
+const server = app.listen(port, host, () => {
+  console.log(`API listening on ${host}:${port}`);
 });
 
 const shutdown = () => {

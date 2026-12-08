@@ -8,6 +8,7 @@ export interface CartLine {
 
 export type AddToCartResult =
   | 'added'
+  | 'expired'
   | 'out-of-stock'
   | 'stock-limit'
   | 'seller-conflict'
@@ -32,7 +33,30 @@ export class CartService {
     );
   });
 
+  isExpired(offer: Offer, now = Date.now()) {
+    const time = new Date(offer.expiresAt).getTime();
+    return Number.isNaN(time) || time <= now;
+  }
+
+  /** Empties the cart then adds the offer (used after a seller conflict). */
+  clearAndAdd(offer: Offer): AddToCartResult {
+    if (this.isExpired(offer)) {
+      return 'expired';
+    }
+    if (offer.quantity < 1) {
+      return 'out-of-stock';
+    }
+    if (!offer.fulfillmentMethods.some((method) => method === 'PICKUP' || method === 'DELIVERY')) {
+      return 'fulfillment-conflict';
+    }
+    this.clear();
+    return this.add(offer);
+  }
+
   add(offer: Offer): AddToCartResult {
+    if (this.isExpired(offer)) {
+      return 'expired';
+    }
     if (offer.quantity < 1) {
       return 'out-of-stock';
     }

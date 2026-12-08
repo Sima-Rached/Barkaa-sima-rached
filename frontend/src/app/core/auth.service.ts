@@ -4,6 +4,25 @@ import { Router } from '@angular/router';
 import { tap } from 'rxjs';
 import type { LoginResponse, User } from './models';
 
+export interface RegisterRequest {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  role?: 'CUSTOMER' | 'SELLER';
+}
+
+export interface ProfileUpdate {
+  email: string;
+  firstName: string;
+  lastName: string;
+}
+
+export interface PasswordUpdate {
+  currentPassword: string;
+  newPassword: string;
+}
+
 const accessTokenKey = 'barkaa.accessToken';
 const userKey = 'barkaa.user';
 
@@ -48,9 +67,10 @@ function readStoredUser(): User | null {
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly authenticated = signal(sessionStorage.getItem(accessTokenKey) !== null);
 
   readonly user = signal<User | null>(readStoredUser());
-  readonly isAuthenticated = computed(() => this.getAccessToken() !== null);
+  readonly isAuthenticated = computed(() => this.authenticated());
 
   getAccessToken() {
     return sessionStorage.getItem(accessTokenKey);
@@ -64,14 +84,33 @@ export class AuthService {
           sessionStorage.setItem(accessTokenKey, result.accessToken);
           sessionStorage.setItem(userKey, JSON.stringify(result.user));
           this.user.set(result.user);
+          this.authenticated.set(true);
         }),
       );
+  }
+
+  register(data: RegisterRequest) {
+    return this.http.post<{ user: User }>('/api/auth/register', data);
+  }
+
+  updateProfile(data: ProfileUpdate) {
+    return this.http.patch<User>('/api/auth/me', data).pipe(
+      tap((user) => {
+        sessionStorage.setItem(userKey, JSON.stringify(user));
+        this.user.set(user);
+      }),
+    );
+  }
+
+  updatePassword(data: PasswordUpdate) {
+    return this.http.put<{ message: string }>('/api/auth/me/password', data);
   }
 
   logout() {
     sessionStorage.removeItem(accessTokenKey);
     sessionStorage.removeItem(userKey);
     this.user.set(null);
+    this.authenticated.set(false);
     void this.router.navigateByUrl('/login');
   }
 }

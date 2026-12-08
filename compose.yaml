@@ -29,6 +29,8 @@ services:
       PGDATABASE: ${POSTGRES_DB:?Copy .env.example to .env first}
       PGUSER: ${POSTGRES_USER:?Copy .env.example to .env first}
       PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set a 32-character JWT_SECRET in .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
     ports:
       - "${API_PORT:-3000}:3000"
     depends_on:

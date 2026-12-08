@@ -2,7 +2,7 @@
 
 ## Informations Scrum
 - **Produit** : Barkaa, marketplace alimentaire de proximité
-- **Sprint actif** : Phase 9 — Qualité
+- **Sprint actif** : Phase 10 — Production
 - **Capacité indicative** : 5 issues prioritaires par sprint
 - **Définition de fini** : code testé, erreurs HTTP gérées, données validées, documentation mise à jour et issue liée à une Pull Request
 
@@ -320,3 +320,5 @@
 - PostgreSQL possède un seed reproductible.
 - README décrit installation, variables, tests et ports.
 - Captures d’écran, rapport et présentation sont préparés.
+
+**Statut local** : En cours — Dockerfiles/Nginx vérifiés et durcis; seed opt-in, JWT production, guide Compose, rapport, présentation et capture E2E ajoutés. Vérification Docker réelle en attente, Docker n’étant pas installé localement.

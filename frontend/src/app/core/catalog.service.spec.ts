@@ -2,31 +2,88 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import type { OfferPage } from './models';
-import { CatalogService } from './catalog.service';
+import { CATALOG_USE_DEMO_DATA, CatalogService } from './catalog.service';
 
 describe('CatalogService', () => {
   let service: CatalogService;
   let httpTesting: HttpTestingController;
 
-  beforeEach(() => {
+  function setup(useDemoData: boolean) {
     TestBed.configureTestingModule({
-      providers: [CatalogService, provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        CatalogService,
+        { provide: CATALOG_USE_DEMO_DATA, useValue: useDemoData },
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
     });
     service = TestBed.inject(CatalogService);
     httpTesting = TestBed.inject(HttpTestingController);
-  });
+  }
 
   afterEach(() => httpTesting.verify());
 
+  it('serves demo data without HTTP when useDemoData is enabled', () => {
+    setup(true);
+    let page: OfferPage | undefined;
+    service.getOffers({ categoryId: 'demo-cat-bakery' }).subscribe((p) => (page = p));
+    expect(page?.items.length).toBe(2);
+    let offerId = '';
+    service.getOffer('demo-offer-01').subscribe((o) => (offerId = o.id));
+    expect(offerId).toBe('demo-offer-01');
+    let categories = 0;
+    service.getCategories().subscribe((c) => (categories = c.length));
+    expect(categories).toBe(8);
+  });
+
+  it('falls back to demo data on API error', () => {
+    setup(false);
+    let page: OfferPage | undefined;
+    service.getOffers({}).subscribe((p) => (page = p));
+    httpTesting.expectOne((req) => req.url === '/api/offers').flush('x', { status: 500, statusText: 'Error' });
+    expect(page?.pagination.total).toBe(16);
+  });
+
+  it('falls back to demo data when the unfiltered API response is empty', () => {
+    setup(false);
+    let page: OfferPage | undefined;
+    service.getOffers({ page: '1', limit: '5' }).subscribe((p) => (page = p));
+    httpTesting
+      .expectOne((req) => req.url === '/api/offers')
+      .flush({ items: [], pagination: { page: 1, limit: 5, total: 0 } });
+    expect(page?.items.length).toBe(5);
+    expect(page?.pagination.total).toBe(16);
+  });
+
+  it('keeps an empty filtered API response empty', () => {
+    setup(false);
+    let page: OfferPage | undefined;
+    service.getOffers({ search: 'zzz' }).subscribe((p) => (page = p));
+    httpTesting
+      .expectOne((req) => req.url === '/api/offers')
+      .flush({ items: [], pagination: { page: 1, limit: 20, total: 0 } });
+    expect(page?.items).toEqual([]);
+  });
+
+  it('loads a demo offer detail without HTTP even when API mode is on', () => {
+    setup(false);
+    let title = '';
+    service.getOffer('demo-offer-03').subscribe((o) => (title = o.title));
+    expect(title).toBe('Mystery Dessert Box');
+  });
+
   it('maps database offer fields and applies query filters', () => {
+    setup(false);
     let result: OfferPage | undefined;
-    service.getOffers({ search: 'bread', city: 'Tunis', ignored: '' }).subscribe((page) => {
+    service.getOffers({ search: 'bread', city: 'Tunis', minDiscount: '50', openNow: 'true', ignored: '' }).subscribe((page) => {
       result = page;
     });
 
     const request = httpTesting.expectOne((req) => req.url === '/api/offers');
     expect(request.request.params.get('search')).toBe('bread');
     expect(request.request.params.get('city')).toBe('Tunis');
+    expect(request.request.params.get('minDiscount')).toBe('50');
+    expect(request.request.params.get('openNow')).toBe('true');
     expect(request.request.params.has('ignored')).toBeFalse();
     request.flush({
       items: [{

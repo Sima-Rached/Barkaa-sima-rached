@@ -13,6 +13,7 @@ export const openApiDocument = {
     { name: 'Offers' },
     { name: 'Orders' },
     { name: 'Dashboard' },
+    { name: 'Contact' },
   ],
   components: {
     securitySchemes: {
@@ -53,6 +54,33 @@ export const openApiDocument = {
           accessToken: { type: 'string' },
           tokenType: { type: 'string', example: 'Bearer' },
           user: { type: 'object' },
+        },
+        ProfileUpdateRequest: {
+          type: 'object',
+          required: ['email', 'firstName', 'lastName'],
+          properties: {
+            email: { type: 'string', format: 'email' },
+            firstName: { type: 'string', maxLength: 100 },
+            lastName: { type: 'string', maxLength: 100 },
+          },
+        },
+        PasswordChangeRequest: {
+          type: 'object',
+          required: ['currentPassword', 'newPassword'],
+          properties: {
+            currentPassword: { type: 'string', maxLength: 72 },
+            newPassword: { type: 'string', minLength: 8, maxLength: 72 },
+          },
+        },
+        ContactMessageRequest: {
+          type: 'object',
+          required: ['name', 'email', 'subject', 'message'],
+          properties: {
+            name: { type: 'string', maxLength: 150 },
+            email: { type: 'string', format: 'email', maxLength: 255 },
+            subject: { type: 'string', maxLength: 200 },
+            message: { type: 'string', minLength: 10, maxLength: 5000 },
+          },
         },
       },
       CategoryRequest: {
@@ -181,6 +209,37 @@ export const openApiDocument = {
           '401': { description: 'Token absent ou invalide' },
           '404': { description: 'Utilisateur introuvable' },
         },
+        patch: {
+          tags: ['Auth'],
+          summary: 'Modifier le profil courant',
+          security: [{ bearerAuth: [] }],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/ProfileUpdateRequest' } } },
+          },
+          responses: {
+            '200': { description: 'Profil mis à jour' },
+            '400': { description: 'Données invalides' },
+            '401': { description: 'Authentification requise' },
+            '409': { description: 'E-mail déjà utilisé' },
+          },
+        },
+    },
+    '/auth/me/password': {
+        put: {
+          tags: ['Auth'],
+          summary: 'Changer le mot de passe courant',
+          security: [{ bearerAuth: [] }],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/PasswordChangeRequest' } } },
+          },
+          responses: {
+            '200': { description: 'Mot de passe mis à jour' },
+            '400': { description: 'Mot de passe actuel incorrect ou données invalides' },
+            '401': { description: 'Authentification requise' },
+          },
+        },
       },
     },
     '/categories': {
@@ -251,6 +310,21 @@ export const openApiDocument = {
           required: true,
           content: { 'application/json': { schema: { $ref: '#/components/schemas/SellerRequest' } } },
         },
+        '/contact': {
+          post: {
+            tags: ['Contact'],
+            summary: 'Enregistrer un message de contact',
+            requestBody: {
+              required: true,
+              content: { 'application/json': { schema: { $ref: '#/components/schemas/ContactMessageRequest' } } },
+            },
+            responses: {
+              '201': { description: 'Message enregistré' },
+              '400': { description: 'Données invalides' },
+              '500': { description: 'Échec de l’enregistrement' },
+            },
+          },
+        },
         responses: {
           '201': { description: 'Demande créée' },
           '400': { description: 'Données invalides' },
@@ -297,6 +371,12 @@ export const openApiDocument = {
           { name: 'categoryId', in: 'query', schema: { type: 'string', format: 'uuid' } },
           { name: 'city', in: 'query', schema: { type: 'string' } },
           { name: 'maxPrice', in: 'query', schema: { type: 'number', minimum: 0 } },
+          {
+            name: 'minDiscount',
+            in: 'query',
+            schema: { type: 'number', minimum: 0, maximum: 100 },
+            description: 'Remise minimale en pourcentage, calculée depuis les prix original et réduit.',
+          },
           {
             name: 'region',
             in: 'query',

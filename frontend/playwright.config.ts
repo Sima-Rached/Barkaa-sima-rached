@@ -15,7 +15,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'npm run start -- --port 4201',
+    command: 'npx ng serve --host 127.0.0.1 --port 4201 --proxy-config proxy.conf.json',
     url: 'http://127.0.0.1:4201',
     reuseExistingServer: !process.env['CI'],
     timeout: 120_000,

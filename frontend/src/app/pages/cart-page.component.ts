@@ -28,7 +28,7 @@ import { CartService } from '../core/cart.service';
                 <div class="cart-line__info">
                   <a [routerLink]="['/offers', line.offer.id]">{{ line.offer.title }}</a>
                   <p>{{ line.offer.shopName }} · {{ line.offer.discountedPrice | number: '1.2-2' }} DT</p>
-                  <small>Stock disponible : {{ line.offer.quantity }}</small>
+                  <small>{{ cart.isExpired(line.offer) ? 'Terminée — retirez cette offre du panier' : 'Stock disponible : ' + line.offer.quantity }}</small>
                 </div>
                 <div class="quantity-control" [attr.aria-label]="'Quantité pour ' + line.offer.title">
                   <button type="button" [disabled]="line.quantity <= 1" (click)="setQuantity(line.offer.id, line.quantity - 1)" aria-label="Diminuer la quantité">−</button>
@@ -51,7 +51,11 @@ import { CartService } from '../core/cart.service';
             <h2>Récapitulatif</h2>
             <p><span>Sous-total estimé</span><strong>{{ cart.subtotal() | number: '1.2-2' }} DT</strong></p>
             <small>Le stock et les prix seront revérifiés par le serveur à la commande.</small>
-            <a class="button button--primary" routerLink="/checkout">Passer à la commande</a>
+            @if (hasExpired()) {
+              <p role="status">Retirez les offres terminées avant de commander.</p>
+            } @else {
+              <a class="button button--primary" routerLink="/checkout">Passer à la commande</a>
+            }
           </aside>
         </div>
       }
@@ -93,6 +97,10 @@ import { CartService } from '../core/cart.service';
 export class CartPageComponent {
   protected readonly cart = inject(CartService);
   protected readonly message = signal('');
+
+  protected hasExpired() {
+    return this.cart.lines().some((line) => this.cart.isExpired(line.offer));
+  }
 
   protected setQuantity(offerId: string, quantity: number) {
     if (!this.cart.setQuantity(offerId, quantity)) {
