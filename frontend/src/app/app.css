@@ -16,6 +16,7 @@
 }
 
 .site-header__inner {
+  position: relative;
   width: 100%;
   min-height: inherit;
   display: flex;
@@ -25,7 +26,7 @@
 
 .site-header--landing {
   position: relative;
-  z-index: 0;
+  z-index: 10;
   width: 100%;
   min-height: 4.75rem;
   display: block;
@@ -69,7 +70,7 @@
   letter-spacing: 0;
 }
 
-.brand__mark-arabic { display: none; }
+.brand__wordmark { display: none; }
 
 .menu-toggle,
 .header-categories,
@@ -83,8 +84,7 @@
 
 .menu-toggle,
 .header-categories,
-.header-search,
-.account-link {
+.header-search {
   display: none;
 }
 
@@ -212,7 +212,70 @@
 .account-link {
   width: 2.75rem;
   height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
 }
+
+.account-menu { position: relative; flex: 0 0 auto; }
+.dropdown,
+.menu-panel {
+  position: absolute;
+  z-index: 30;
+  display: grid;
+  min-width: 14rem;
+  padding: .4rem;
+  border: 1px solid var(--line);
+  border-radius: .9rem;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.dropdown { inset-block-start: calc(100% + .5rem); inset-inline-end: 0; }
+.menu-panel { inset-block-start: calc(100% - .35rem); inset-inline-start: 0; min-width: 16rem; }
+
+.dropdown a,
+.dropdown button,
+.menu-panel a {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  padding: 0 .85rem;
+  border: 0;
+  border-radius: .6rem;
+  background: transparent;
+  color: var(--ink) !important;
+  font-size: .98rem;
+  font-weight: 500;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dropdown a:hover,
+.dropdown button:hover,
+.menu-panel a:hover { background: var(--green-pale); }
+
+.menu-panel__cta { margin-top: .3rem; background: var(--green) !important; color: white !important; font-weight: 700 !important; }
+.menu-panel__cta:hover { background: var(--green-dark) !important; }
+.menu-panel__mobile-only { display: none !important; }
+
+/* Logo provisoire en texte (voir app.html) */
+.brand__wordmark {
+  color: var(--logo-green);
+  font-family: "Aref Ruqaa", "Reem Kufi", Tahoma, serif;
+  font-size: 2.35rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+  text-shadow: 2px 2px 0 rgb(255 255 255 / 85%);
+}
+
+.site-header--landing .brand__mark,
+.site-header--landing .brand__name { display: none; }
+.site-header--landing .brand__wordmark { display: inline; }
 
 .account-link svg {
   width: 1.9rem;
@@ -315,31 +378,6 @@
     width: min(100% - 2rem, 76rem);
   }
 
-  .site-header:not(.site-header--landing) {
-    width: min(100% - 2rem, 76rem);
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    min-height: 4.5rem;
-    padding: 0.75rem 0;
-  }
-
-  .site-header:not(.site-header--landing) .site-header__inner {
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-
-  .site-header:not(.site-header--landing) .main-nav {
-    flex: 1;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.65rem;
-  }
-
-  .site-header:not(.site-header--landing) .main-nav a,
-  .site-header:not(.site-header--landing) .nav-button {
-    font-size: 0.75rem;
-  }
-
   .site-header--landing,
   .site-header--landing .site-header__inner {
     min-height: 4.25rem;
@@ -361,23 +399,7 @@
     width: 2.5rem;
   }
 
-  .site-header--landing .brand {
-    font-size: 1.1rem;
-    color: #1d2b21;
-  }
-
-  .site-header--landing .brand__mark {
-    width: 2rem;
-    border: 1px solid #1d2b21;
-    border-radius: 50%;
-    background: transparent;
-    color: #1d2b21;
-    font-family: Tahoma, sans-serif;
-    font-size: 1.3rem;
-  }
-
-  .site-header--landing .brand__mark-default { display: none; }
-  .site-header--landing .brand__mark-arabic { display: inline; }
+  .site-header--landing .brand__wordmark { font-size: 2rem; }
 
   .site-header--landing .header-search {
     width: auto;
@@ -397,32 +419,10 @@
     padding-inline: .25rem;
   }
 
-  .site-header--landing .main-nav {
-    position: absolute;
-    z-index: 6;
-    inset-block-start: 100%;
-    inset-inline: .5rem;
-    display: none;
-    align-items: stretch;
-    flex-direction: column;
-    gap: 0;
-    padding: .4rem;
-    border: 1px solid rgb(0 0 0 / 18%);
-    border-radius: 0 0 .9rem .9rem;
-    background: var(--barkaa-orange);
-  }
-
-  .site-header--landing .main-nav.is-open {
-    display: flex;
-  }
-
-  .site-header--landing .main-nav a,
-  .site-header--landing .main-nav .nav-button {
-    min-height: 2.75rem;
-    display: flex;
-    align-items: center;
-    padding-inline: .8rem;
-  }
+  .site-header--landing .main-nav { display: none; }
+  .menu-panel { inset-inline: 0; min-width: 0; }
+  .menu-panel__mobile-only { display: flex !important; }
+  .dropdown { min-width: 12rem; }
 
   .site-header--landing .account-link {
     width: 2.5rem;
@@ -444,4 +444,8 @@
 
   .site-footer__main { grid-template-columns: 1fr; gap: 1.75rem; }
   .site-footer p { display: block; }
+}
+
+@media (max-width: 600px) {
+  .header-search input::placeholder { color: transparent; }
 }

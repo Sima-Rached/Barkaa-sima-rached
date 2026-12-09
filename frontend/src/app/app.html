@@ -1,4 +1,4 @@
-<header class="site-header" [class.site-header--landing]="isLanding()">
+<header class="site-header site-header--landing">
   <div class="site-header__inner">
     <button
       class="menu-toggle"
@@ -11,34 +11,66 @@
       <span></span><span></span><span></span>
     </button>
     <a class="brand" routerLink="/" aria-label="Barkaa, accueil">
-      <span class="brand__mark" aria-hidden="true"><span class="brand__mark-default">B</span><span class="brand__mark-arabic">ب</span></span>
-      <span>Barkaa</span>
+      <span class="brand__mark" aria-hidden="true">B</span>
+      <span class="brand__name">Barkaa</span>
+      <!-- Logo provisoire en texte : remplacer .brand__wordmark par <img src="..."> quand le vrai logo est prêt. -->
+      <span class="brand__wordmark" lang="ar" aria-hidden="true">بركاء</span>
     </a>
-    <a class="header-categories" routerLink="/" fragment="categories">Catégories</a>
+    <a class="header-categories" routerLink="/" fragment="categories" (click)="closeMenu()">Catégories</a>
     <form class="header-search" role="search" (submit)="search($event)">
       <button type="submit" aria-label="Rechercher">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
       </button>
       <label class="sr-only" for="header-search-input">Rechercher une offre</label>
-      <input id="header-search-input" name="search" autocomplete="off" />
+      <input id="header-search-input" name="search" autocomplete="off" placeholder="Rechercher une offre" />
     </form>
 
-    <nav id="primary-navigation" class="main-nav" [class.is-open]="menuOpen()" aria-label="Navigation principale">
-      <a routerLink="/marketplace" routerLinkActive="is-active" (click)="closeMenu()">Marketplace</a>
-      <a routerLink="/cart" routerLinkActive="is-active" (click)="closeMenu()">Panier <span class="cart-count">({{ cart.count() }})</span></a>
-      @if (auth.isAuthenticated()) {
-        <a routerLink="/account" routerLinkActive="is-active" (click)="closeMenu()">Mon compte</a>
-        @if (auth.user()?.role === 'CUSTOMER') {
-          <a routerLink="/orders" routerLinkActive="is-active" (click)="closeMenu()">Commandes</a>
-        }
-        <button class="nav-button" type="button" (click)="auth.logout()">Déconnexion</button>
-      } @else {
-        <a routerLink="/login" routerLinkActive="is-active" (click)="closeMenu()">Connexion</a>
-      }
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a routerLink="/marketplace" routerLinkActive="is-active">Marketplace</a>
+      <a class="main-nav__cart" routerLink="/cart" routerLinkActive="is-active">Panier <span class="cart-count">({{ cart.count() }})</span></a>
     </nav>
-    <a class="account-link" [routerLink]="auth.isAuthenticated() ? '/account' : '/login'" aria-label="Mon compte">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="9" r="3.1"></circle><path d="M5.5 19c.9-3 3.1-4.5 6.5-4.5s5.6 1.5 6.5 4.5"></path></svg>
-    </a>
+
+    <div class="account-menu">
+      <button
+        class="account-link"
+        type="button"
+        aria-label="Mon compte"
+        aria-haspopup="menu"
+        [attr.aria-expanded]="accountOpen()"
+        aria-controls="account-dropdown"
+        (click)="toggleAccount()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="9" r="3.1"></circle><path d="M5.5 19c.9-3 3.1-4.5 6.5-4.5s5.6 1.5 6.5 4.5"></path></svg>
+      </button>
+      @if (accountOpen()) {
+        <div id="account-dropdown" class="dropdown" role="menu" aria-label="Compte">
+          @if (auth.isAuthenticated()) {
+            <a role="menuitem" routerLink="/account" (click)="closeAccount()">Mon compte</a>
+            @if (auth.user()?.role === 'CUSTOMER') {
+              <a role="menuitem" routerLink="/orders" (click)="closeAccount()">Mes commandes</a>
+            }
+            <button role="menuitem" type="button" (click)="closeAccount(); auth.logout()">Déconnexion</button>
+          } @else {
+            <a role="menuitem" routerLink="/login" (click)="closeAccount()">Connexion</a>
+            <a role="menuitem" routerLink="/register" (click)="closeAccount()">Créer un compte</a>
+          }
+        </div>
+      }
+    </div>
+
+    @if (menuOpen()) {
+      <nav id="primary-navigation" class="menu-panel" aria-label="Menu">
+        <a class="menu-panel__mobile-only" routerLink="/marketplace" (click)="closeMenu()">Marketplace</a>
+        <a class="menu-panel__mobile-only" routerLink="/cart" (click)="closeMenu()">Panier ({{ cart.count() }})</a>
+        <a routerLink="/" fragment="categories" (click)="closeMenu()">Catégories</a>
+        <a routerLink="/comment-ca-marche" (click)="closeMenu()">Comment ça marche</a>
+        <a routerLink="/notre-histoire" (click)="closeMenu()">Notre histoire</a>
+        <a routerLink="/impact-anti-gaspillage" (click)="closeMenu()">Impact anti-gaspillage</a>
+        <a routerLink="/faq" (click)="closeMenu()">FAQ</a>
+        <a routerLink="/contact" (click)="closeMenu()">Contact</a>
+        <a class="menu-panel__cta" routerLink="/register" (click)="closeMenu()">Devenir vendeur partenaire</a>
+      </nav>
+    }
   </div>
 </header>
 

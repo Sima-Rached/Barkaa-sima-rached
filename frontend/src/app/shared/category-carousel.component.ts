@@ -53,6 +53,7 @@ export class CategoryCarouselComponent {
     { label: 'Viennoiserie', image: '/images/landing/category-bakery.png', imageAlt: 'Illustration de viennoiseries', match: ['viennoiser', 'boulanger', 'pain'] },
     { label: 'Douceurs', image: '/images/landing/category-desserts.png', imageAlt: 'Illustration de desserts', match: ['douceur', 'dessert', 'pâtisserie', 'patisserie'] },
     { label: 'Boissons', image: '/images/landing/category-drinks.png', imageAlt: 'Illustration de boissons', match: ['boisson', 'drink'] },
+    { label: 'Épicerie', image: '/images/landing/market-bag.webp', imageAlt: 'Sac de courses avec des produits d’épicerie', match: ['épicerie', 'epicerie'] },
   ];
 
   get items(): CategoryItem[] {

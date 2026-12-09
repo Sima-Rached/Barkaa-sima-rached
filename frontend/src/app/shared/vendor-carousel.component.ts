@@ -4,6 +4,7 @@ import type { Offer } from '../core/models';
 interface Vendor {
   sellerId: string;
   name: string;
+  logoUrl: string | null;
 }
 
 @Component({
@@ -12,32 +13,40 @@ interface Vendor {
     <section class="vendor-section" aria-labelledby="vendor-title">
       <h2 class="section-chip" id="vendor-title">Par Vendeur</h2>
       <div class="vendor-layout">
+        <div class="vendor-arrows">
+          <button type="button" aria-label="Défiler les commerces vers le haut" (click)="scroll(-1)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
+          </button>
+          <button type="button" aria-label="Défiler les commerces vers le bas" (click)="scroll(1)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+        </div>
         <div
           #track
           class="vendor-track"
+          role="group"
           aria-label="Commerces présents dans les offres"
-          style="scroll-snap-type: y proximity; overflow-y: auto; touch-action: pan-y;"
           (keydown)="onKeydown($event)"
         >
           @for (vendor of vendors(); track vendor.sellerId) {
             <button
               type="button"
               class="vendor-logo"
-              style="scroll-snap-align: start;"
               [class.is-selected]="vendor.sellerId === selectedSellerId()"
               [attr.aria-pressed]="vendor.sellerId === selectedSellerId()"
               [attr.aria-label]="'Commerce : ' + vendor.name"
+              [attr.title]="vendor.name"
               (click)="select(vendor)"
             >
-              <span aria-hidden="true">{{ initials(vendor.name) }}</span>
+              @if (vendor.logoUrl) {
+                <img [src]="vendor.logoUrl" alt="" />
+              } @else {
+                <span aria-hidden="true">{{ initials(vendor.name) }}</span>
+              }
             </button>
           } @empty {
             <span class="vendor-empty">Les commerces s’afficheront avec les offres.</span>
           }
-        </div>
-        <div class="vendor-arrows">
-          <button type="button" aria-label="Défiler les commerces vers le haut" (click)="scroll(-1)">⌃</button>
-          <button type="button" aria-label="Défiler les commerces vers le bas" (click)="scroll(1)">⌄</button>
         </div>
       </div>
     </section>
@@ -51,7 +60,7 @@ export class VendorCarouselComponent {
     const seen = new Map<string, Vendor>();
     for (const offer of this.offers()) {
       if (!seen.has(offer.sellerId)) {
-        seen.set(offer.sellerId, { sellerId: offer.sellerId, name: offer.shopName });
+        seen.set(offer.sellerId, { sellerId: offer.sellerId, name: offer.shopName, logoUrl: offer.sellerLogoUrl ?? null });
       }
     }
     return [...seen.values()];

@@ -9,6 +9,8 @@ export interface Offer {
   expiresAt: string;
   categoryName: string;
   shopName: string;
+  /** Logo du vendeur (optionnel). Sans logo, les initiales sont affichées. */
+  sellerLogoUrl?: string | null;
   city: string | null;
   latitude: number | null;
   longitude: number | null;

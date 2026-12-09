@@ -140,6 +140,7 @@ test('landing page uses supplied imagery, applies URL filters and fits desktop/t
   await expect(page).toHaveURL(/minDiscount=50/);
   await page.getByRole('button', { name: 'Ajouter au panier' }).nth(2).click();
   await expect(page.locator('.cart-count')).toContainText('(1)');
+  await page.goto('/contact');
   await page.locator('#contact-name').fill('Sana Test');
   await page.locator('#contact-email').fill('sana@example.test');
   await page.locator('#contact-subject').fill('Question sur une offre');

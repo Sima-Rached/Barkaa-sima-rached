@@ -14,16 +14,19 @@ import { offerIllustration } from '../core/offer-illustration';
         @for (offer of offers().slice(0, 2); track offer.id) {
           <a class="daily-card" [routerLink]="['/offers', offer.id]" [attr.aria-label]="'Voir l’offre ' + offer.title">
             <span class="discount-star">{{ discount(offer) }}<small>%</small></span>
+            <span class="daily-price">
+              <del>{{ offer.originalPrice | number: '1.0-2' }} <small>TND</small></del>
+              <strong>{{ offer.discountedPrice | number: '1.0-2' }} <small>TND</small></strong>
+            </span>
+            <span class="daily-copy">
+              <strong class="daily-title">{{ offer.title }}</strong>
+              <span class="daily-meta">{{ meta(offer) }}</span>
+            </span>
             @if (illustration(offer); as image) {
               <img class="daily-image" [src]="image.src" [alt]="image.alt" />
             } @else {
               <span class="daily-image-placeholder">Image indisponible</span>
             }
-            <span class="daily-copy">
-              <strong>{{ offer.title }}</strong>
-              @if (offer.description) { <span>{{ offer.description }}</span> }
-              <span class="daily-price"><del>{{ offer.originalPrice | number: '1.0-2' }} TND</del> {{ offer.discountedPrice | number: '1.0-2' }} TND</span>
-            </span>
           </a>
         } @empty {
           <div class="daily-empty">Aucune offre du jour disponible.</div>
@@ -40,6 +43,18 @@ export class DailyOffersComponent {
     return offer.originalPrice > 0
       ? Math.round((1 - offer.discountedPrice / offer.originalPrice) * 100)
       : 0;
+  }
+
+  protected meta(offer: Offer) {
+    const parts: string[] = [];
+    if (offer.kind === 'box' && offer.itemMin != null && offer.itemMax != null) {
+      parts.push(offer.itemMin === offer.itemMax ? `${offer.itemMin} articles` : `${offer.itemMin}-${offer.itemMax} articles`);
+    }
+    const until = new Date(offer.expiresAt);
+    if (!Number.isNaN(until.getTime())) {
+      parts.push(`disponible jusqu’à ${until.toLocaleTimeString('fr', { hour: '2-digit', minute: '2-digit' })}`);
+    }
+    return parts.join(' · ');
   }
 
   protected illustration(offer: Offer) {

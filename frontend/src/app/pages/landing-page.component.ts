@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject } from '@angular/core';
-import { ActivatedRoute, Router, type ParamMap } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, type ParamMap } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, distinctUntilChanged, map, of, shareReplay, startWith, switchMap } from 'rxjs';
 import { CatalogService } from '../core/catalog.service';
@@ -56,7 +56,7 @@ function filtersFrom(params: ParamMap): LandingFilters {
   selector: 'app-landing-page',
   imports: [
     CategoryCarouselComponent,
-
+    RouterLink,
     DailyOffersComponent,
     FilterBarComponent,
     LandingHeroComponent,
@@ -121,9 +121,12 @@ function filtersFrom(params: ParamMap): LandingFilters {
             <button type="button" class="state-button" (click)="clearFilters()">Élargir les filtres</button>
           </section>
         } @else {
-          <div class="offers-heading">
+          <div class="offers-heading" id="offres">
             <h2>Les offres près de vous</h2>
-            <span>{{ current.total }} offre{{ current.total > 1 ? 's' : '' }}</span>
+            <div class="offers-heading__actions">
+              <span>{{ current.total }} offre{{ current.total > 1 ? 's' : '' }}</span>
+              <a routerLink="/marketplace">Tout voir <span aria-hidden="true">→</span></a>
+            </div>
           </div>
           <app-offer-grid [offers]="current.offers" />
         }

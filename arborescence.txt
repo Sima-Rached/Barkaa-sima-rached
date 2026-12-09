@@ -26858,8 +26858,12 @@
     │           ├── category-vegetables.png
     │           ├── market-bag.webp
     │           ├── offer-bag.png
+    │           ├── offer-baguette.svg
+    │           ├── offer-cake.svg
     │           ├── offer-dessert.png
+    │           ├── offer-grocery.svg
     │           ├── offer-juice.png
+    │           ├── offer-oil.svg
     │           ├── offer-seafood.png
     │           ├── offer-vegetables.png
     │           ├── vendor-market.png
@@ -26888,6 +26892,7 @@
     │   │   │   ├── dashboard.service.ts
     │   │   │   ├── demo-offers.spec.ts
     │   │   │   ├── demo-offers.ts
+    │   │   │   ├── faq-data.ts
     │   │   │   ├── models.ts
     │   │   │   ├── offer-illustration.ts
     │   │   │   ├── orders.service.spec.ts
@@ -26898,7 +26903,11 @@
     │   │   │   ├── cart-page.component.ts
     │   │   │   ├── checkout-page.component.spec.ts
     │   │   │   ├── checkout-page.component.ts
+    │   │   │   ├── contact-page.component.spec.ts
+    │   │   │   ├── contact-page.component.ts
     │   │   │   ├── customer-dashboard.component.ts
+    │   │   │   ├── faq-page.component.spec.ts
+    │   │   │   ├── faq-page.component.ts
     │   │   │   ├── information-page.component.ts
     │   │   │   ├── landing-page.component.spec.ts
     │   │   │   ├── landing-page.component.ts
@@ -26931,4 +26940,4 @@
     ├── tsconfig.json
     └── tsconfig.spec.json
 
-2805 directories, 24127 files
+2805 directories, 24136 files

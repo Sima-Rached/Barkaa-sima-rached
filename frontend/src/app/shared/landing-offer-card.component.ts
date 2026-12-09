@@ -7,6 +7,7 @@ import type { Offer } from '../core/models';
 import { offerIllustration } from '../core/offer-illustration';
 
 type CardOffer = Offer & {
+  sellerLogoUrl?: string | null;
   kind?: string;
   itemMin?: number | null;
   itemMax?: number | null;
@@ -19,19 +20,25 @@ type CardOffer = Offer & {
   imports: [DatePipe, DecimalPipe, RouterLink],
   template: `
     <article class="landing-offer-card">
-      <div class="offer-meta">
-        <span>{{ distanceLabel }}</span>
-        <span aria-hidden="true">·</span>
-        @if (expired) {
-          <span class="offer-ended">Terminée</span>
-        } @else {
-          <span>jusqu’à {{ offer().expiresAt | date: 'HH:mm' }}</span>
-        }
+      <div class="offer-top">
+        <div class="offer-meta">
+          <span>{{ distanceLabel }}</span>
+          <span class="offer-meta__sep" aria-hidden="true"></span>
+          @if (expired) {
+            <span class="offer-ended">Terminée</span>
+          } @else {
+            <span>jusqu’à {{ offer().expiresAt | date: 'HH:mm' }}</span>
+          }
+        </div>
+        <span class="seller-pill" [attr.aria-label]="'Vendeur : ' + offer().shopName">
+          @if (offer().sellerLogoUrl; as logo) {
+            <img class="seller-logo" [src]="logo" alt="" />
+          } @else {
+            <span class="seller-initials" aria-hidden="true">{{ initials }}</span>
+          }
+          <span class="seller-name">{{ offer().shopName }}</span>
+        </span>
       </div>
-      <span class="seller-pill" [attr.aria-label]="'Vendeur : ' + offer().shopName">
-        <span class="seller-initials" aria-hidden="true">{{ initials }}</span>
-        {{ offer().shopName }}
-      </span>
       <a class="landing-offer-image" [routerLink]="['/offers', offer().id]" [attr.aria-label]="'Voir le détail de ' + offer().title">
         @if (offer().images[0]; as image) {
           <img [src]="image.url" [alt]="image.altText || offer().title" />
@@ -83,8 +90,8 @@ export class LandingOfferCardComponent {
     const { distanceKm, city } = this.offer();
     if (typeof distanceKm === 'number' && Number.isFinite(distanceKm)) {
       return distanceKm < 1
-        ? `${Math.round(distanceKm * 1000)} m`
-        : `${distanceKm.toLocaleString('fr', { maximumFractionDigits: 1 })} km`;
+        ? `à ${Math.round(distanceKm * 1000)} m`
+        : `à ${distanceKm.toLocaleString('fr', { maximumFractionDigits: 1 })} km`;
     }
     return city || 'Distance inconnue';
   }

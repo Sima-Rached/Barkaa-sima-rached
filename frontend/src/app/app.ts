@@ -1,7 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { filter, map, startWith } from 'rxjs';
+import { Component, HostListener, inject, signal } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ApiErrorService } from './core/api-error.service';
 import { AuthService } from './core/auth.service';
 import { CartService } from './core/cart.service';
@@ -17,18 +15,33 @@ export class App {
   protected readonly cart = inject(CartService);
   protected readonly apiErrors = inject(ApiErrorService);
   protected readonly menuOpen = signal(false);
+  protected readonly accountOpen = signal(false);
   private readonly router = inject(Router);
-  protected readonly isLanding = toSignal(
-    this.router.events.pipe(
-      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-      map((event) => event.urlAfterRedirects === '/' || event.urlAfterRedirects.startsWith('/?')),
-      startWith(this.router.url === '/' || this.router.url.startsWith('/?')),
-    ),
-    { initialValue: this.router.url === '/' || this.router.url.startsWith('/?') },
-  );
-
   protected toggleMenu() {
+    this.accountOpen.set(false);
     this.menuOpen.update((open) => !open);
+  }
+
+  protected toggleAccount() {
+    this.menuOpen.set(false);
+    this.accountOpen.update((open) => !open);
+  }
+
+  protected closeAccount() {
+    this.accountOpen.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  protected closeAll() {
+    this.menuOpen.set(false);
+    this.accountOpen.set(false);
+  }
+
+  @HostListener('document:click', ['$event'])
+  protected onDocumentClick(event: MouseEvent) {
+    const target = event.target as Element | null;
+    if (!target?.closest('.account-menu')) this.accountOpen.set(false);
+    if (!target?.closest('.menu-toggle, .menu-panel')) this.menuOpen.set(false);
   }
 
   protected closeMenu() {
