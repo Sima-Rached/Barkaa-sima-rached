@@ -5,6 +5,7 @@ import type { AddToCartResult } from '../core/cart.service';
 import { CartService } from '../core/cart.service';
 import type { Offer } from '../core/models';
 import { offerIllustration } from '../core/offer-illustration';
+import { RevealDirective } from './reveal.directive';
 
 type CardOffer = Offer & {
   sellerLogoUrl?: string | null;
@@ -17,9 +18,9 @@ type CardOffer = Offer & {
 
 @Component({
   selector: 'app-landing-offer-card',
-  imports: [DatePipe, DecimalPipe, RouterLink],
+  imports: [DatePipe, DecimalPipe, RouterLink, RevealDirective],
   template: `
-    <article class="landing-offer-card">
+    <article class="landing-offer-card" appReveal>
       <div class="offer-top">
         <div class="offer-meta">
           <span>{{ distanceLabel }}</span>
@@ -55,8 +56,18 @@ type CardOffer = Offer & {
         <strong>{{ offer().discountedPrice | number: '1.0-2' }} <small>TND</small></strong>
         <span class="discount-label">−{{ discount }}%</span>
       </div>
-      <button class="add-cart-button" type="button" [disabled]="expired" (click)="addToCart()">
-        {{ expired ? 'Terminée' : 'Ajouter au panier' }}
+      <button
+        class="add-cart-button"
+        type="button"
+        [class.is-added]="justAdded()"
+        [disabled]="expired"
+        (click)="addToCart()"
+      >
+        @if (justAdded() && !expired) {
+          <span class="btn-label--added">Ajouté ✓</span>
+        } @else {
+          {{ expired ? 'Terminée' : 'Ajouter au panier' }}
+        }
       </button>
       @if (message()) {
         <p class="cart-feedback" role="status">{{ message() }}</p>
@@ -74,6 +85,8 @@ export class LandingOfferCardComponent {
   protected readonly conflict = signal(false);
   protected readonly cart = inject(CartService);
   protected readonly message = signal('');
+  protected readonly justAdded = signal(false);
+  private addedTimer: ReturnType<typeof setTimeout> | undefined;
 
   protected get discount() {
     const { originalPrice, discountedPrice } = this.offer();
@@ -127,12 +140,22 @@ export class LandingOfferCardComponent {
     const result = this.cart.add(this.offer());
     this.conflict.set(result === 'seller-conflict');
     this.message.set(this.cartMessage(result));
+    this.flashAdded(result === 'added');
   }
 
   protected replaceCart() {
     const result = this.cart.clearAndAdd(this.offer());
     this.conflict.set(false);
     this.message.set(this.cartMessage(result));
+    this.flashAdded(result === 'added');
+  }
+
+  private flashAdded(added: boolean) {
+    clearTimeout(this.addedTimer);
+    this.justAdded.set(added);
+    if (added) {
+      this.addedTimer = setTimeout(() => this.justAdded.set(false), 1800);
+    }
   }
 
   private cartMessage(result: AddToCartResult) {

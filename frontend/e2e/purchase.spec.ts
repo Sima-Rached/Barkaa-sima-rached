@@ -133,6 +133,11 @@ test('landing page uses supplied imagery, applies URL filters and fits desktop/t
   expect(horizontalOverflow).toBe(false);
   await page.screenshot({ path: '../docs/landing-mobile.png', fullPage: true });
 
+  // sur mobile, les filtres sont dans un panneau repliable
+  const filtersToggle = page.getByRole('button', { name: /^Filtres/ });
+  if (await filtersToggle.isVisible()) {
+    await filtersToggle.click();
+  }
   await page.locator('.landing-filters [name="city"]').fill('Tunis');
   await page.locator('.landing-filters [name="minDiscount"]').selectOption('50');
   await page.getByRole('button', { name: 'Voir les offres' }).click();

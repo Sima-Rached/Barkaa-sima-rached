@@ -3,33 +3,37 @@ import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { Offer } from '../core/models';
 import { offerIllustration } from '../core/offer-illustration';
+import { RevealDirective } from './reveal.directive';
 
 @Component({
   selector: 'app-daily-offers',
-  imports: [DecimalPipe, RouterLink],
+  imports: [DecimalPipe, RouterLink, RevealDirective],
   template: `
     <section class="daily-section" aria-labelledby="daily-title">
-      <h2 class="section-chip" id="daily-title">Offres Du Jour</h2>
+      <div class="section-head" appReveal>
+        <h2 class="section-chip" id="daily-title">Offres Du Jour</h2>
+      </div>
       <div class="daily-grid">
         @for (offer of offers().slice(0, 2); track offer.id) {
-          <a class="daily-card" [routerLink]="['/offers', offer.id]" [attr.aria-label]="'Voir l’offre ' + offer.title">
-            <span class="discount-star">{{ discount(offer) }}<small>%</small></span>
-            <span class="daily-price">
-              <del>{{ offer.originalPrice | number: '1.0-2' }} <small>TND</small></del>
-              <strong>{{ offer.discountedPrice | number: '1.0-2' }} <small>TND</small></strong>
-            </span>
+          <a class="daily-card" appReveal [routerLink]="['/offers', offer.id]" [attr.aria-label]="'Voir l’offre ' + offer.title">
+            <span class="discount-star">{{ discount(offer) }}<small>%</small><span class="sr-only"> de réduction</span></span>
             <span class="daily-copy">
               <strong class="daily-title">{{ offer.title }}</strong>
               <span class="daily-meta">{{ meta(offer) }}</span>
+            </span>
+            <span class="daily-price">
+              <del>{{ offer.originalPrice | number: '1.0-2' }} <small>TND</small></del>
+              <strong>{{ offer.discountedPrice | number: '1.0-2' }} <small>TND</small></strong>
             </span>
             @if (illustration(offer); as image) {
               <img class="daily-image" [src]="image.src" [alt]="image.alt" />
             } @else {
               <span class="daily-image-placeholder">Image indisponible</span>
             }
+            <span class="daily-cta" aria-hidden="true">Voir l’offre <span>→</span></span>
           </a>
         } @empty {
-          <div class="daily-empty">Aucune offre du jour disponible.</div>
+          <div class="daily-empty" appReveal>Aucune offre du jour disponible.</div>
         }
       </div>
     </section>

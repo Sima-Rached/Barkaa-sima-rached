@@ -1,0 +1,671 @@
+diff --git a/frontend/src/app/shared/category-carousel.component.ts b/frontend/src/app/shared/category-carousel.component.ts
+index d3ef0ce..1e99cab 100644
+--- a/frontend/src/app/shared/category-carousel.component.ts
++++ b/frontend/src/app/shared/category-carousel.component.ts
+@@ -1,5 +1,7 @@
+ import { Component, ElementRef, input, output, viewChild } from '@angular/core';
+ import type { Category } from '../core/models';
++import { scrollBehavior } from './motion';
++import { RevealDirective } from './reveal.directive';
+ 
+ interface CategoryItem {
+   label: string;
+@@ -11,9 +13,10 @@ interface CategoryItem {
+ 
+ @Component({
+   selector: 'app-category-carousel',
++  imports: [RevealDirective],
+   template: `
+     <section class="category-section" id="categories" aria-labelledby="category-title">
+-      <div class="section-head">
++      <div class="section-head" appReveal>
+         <h2 class="section-chip" id="category-title">Par Catégorie</h2>
+       </div>
+       <div class="carousel-frame">
+@@ -28,6 +31,7 @@ interface CategoryItem {
+             <button
+               class="category-item"
+               type="button"
++              appReveal
+               style="scroll-snap-align: start;"
+               [class.is-selected]="item.categoryId !== '' && item.categoryId === selectedCategoryId()"
+               [attr.aria-pressed]="item.categoryId !== '' && item.categoryId === selectedCategoryId()"
+@@ -83,7 +87,7 @@ export class CategoryCarouselComponent {
+   }
+ 
+   protected scroll(direction: number) {
+-    this.track()?.nativeElement.scrollBy({ left: direction * 250, behavior: 'smooth' });
++    this.track()?.nativeElement.scrollBy({ left: direction * 250, behavior: scrollBehavior() });
+   }
+ 
+   private normalize(value: string) {
+diff --git a/work/frontend/src/app/shared/count-bump.directive.ts b/frontend/src/app/shared/count-bump.directive.ts
+new file mode 100644
+index 0000000..4793648
+--- /dev/null
++++ b/frontend/src/app/shared/count-bump.directive.ts
+@@ -0,0 +1,29 @@
++import { Directive, ElementRef, effect, inject, input } from '@angular/core';
++import { prefersReducedMotion } from './motion';
++
++/**
++ * Petite impulsion (scale 1 → 1,12 → 1, 300 ms) quand une valeur change : compteur du panier, etc.
++ * Usage : <span class="cart-count" [appCountBump]="cart.count()">({{ cart.count() }})</span>
++ * La première valeur n'anime pas. Styles : classe .is-bumped dans styles.css.
++ */
++@Directive({ selector: '[appCountBump]' })
++export class CountBumpDirective {
++  readonly appCountBump = input<unknown>();
++  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
++  private first = true;
++
++  constructor() {
++    effect(() => {
++      this.appCountBump();
++      if (this.first) {
++        this.first = false;
++        return;
++      }
++      if (prefersReducedMotion()) return;
++      this.el.classList.remove('is-bumped');
++      void this.el.offsetWidth; // relance l'animation si la valeur change deux fois de suite
++      this.el.classList.add('is-bumped');
++      this.el.addEventListener('animationend', () => this.el.classList.remove('is-bumped'), { once: true });
++    });
++  }
++}
+diff --git a/frontend/src/app/shared/daily-offers.component.ts b/frontend/src/app/shared/daily-offers.component.ts
+index 818f453..31469a8 100644
+--- a/frontend/src/app/shared/daily-offers.component.ts
++++ b/frontend/src/app/shared/daily-offers.component.ts
+@@ -3,18 +3,19 @@ import { Component, input } from '@angular/core';
+ import { RouterLink } from '@angular/router';
+ import type { Offer } from '../core/models';
+ import { offerIllustration } from '../core/offer-illustration';
++import { RevealDirective } from './reveal.directive';
+ 
+ @Component({
+   selector: 'app-daily-offers',
+-  imports: [DecimalPipe, RouterLink],
++  imports: [DecimalPipe, RouterLink, RevealDirective],
+   template: `
+     <section class="daily-section" aria-labelledby="daily-title">
+-      <div class="section-head">
++      <div class="section-head" appReveal>
+         <h2 class="section-chip" id="daily-title">Offres Du Jour</h2>
+       </div>
+       <div class="daily-grid">
+         @for (offer of offers().slice(0, 2); track offer.id) {
+-          <a class="daily-card" [routerLink]="['/offers', offer.id]" [attr.aria-label]="'Voir l’offre ' + offer.title">
++          <a class="daily-card" appReveal [routerLink]="['/offers', offer.id]" [attr.aria-label]="'Voir l’offre ' + offer.title">
+             <span class="discount-star">{{ discount(offer) }}<small>%</small><span class="sr-only"> de réduction</span></span>
+             <span class="daily-copy">
+               <strong class="daily-title">{{ offer.title }}</strong>
+@@ -32,7 +33,7 @@ import { offerIllustration } from '../core/offer-illustration';
+             <span class="daily-cta" aria-hidden="true">Voir l’offre <span>→</span></span>
+           </a>
+         } @empty {
+-          <div class="daily-empty">Aucune offre du jour disponible.</div>
++          <div class="daily-empty" appReveal>Aucune offre du jour disponible.</div>
+         }
+       </div>
+     </section>
+diff --git a/frontend/src/app/shared/filter-bar.component.ts b/frontend/src/app/shared/filter-bar.component.ts
+index 1061cd5..a4e4da4 100644
+--- a/frontend/src/app/shared/filter-bar.component.ts
++++ b/frontend/src/app/shared/filter-bar.component.ts
+@@ -1,5 +1,6 @@
+ import { Component, computed, input, output, signal } from '@angular/core';
+ import type { Category } from '../core/models';
++import { RevealDirective } from './reveal.directive';
+ 
+ export interface LandingFilters {
+   search: string;
+@@ -30,8 +31,9 @@ const EMPTY: LandingFilters = {
+ 
+ @Component({
+   selector: 'app-filter-bar',
++  imports: [RevealDirective],
+   template: `
+-    <section class="filters" aria-label="Recherche et filtres">
++    <section class="filters" aria-label="Recherche et filtres" appReveal>
+       <button
+         class="filters-toggle"
+         type="button"
+diff --git a/frontend/src/app/shared/landing-offer-card.component.ts b/frontend/src/app/shared/landing-offer-card.component.ts
+index 3db2947..f1eaed6 100644
+--- a/frontend/src/app/shared/landing-offer-card.component.ts
++++ b/frontend/src/app/shared/landing-offer-card.component.ts
+@@ -5,6 +5,7 @@ import type { AddToCartResult } from '../core/cart.service';
+ import { CartService } from '../core/cart.service';
+ import type { Offer } from '../core/models';
+ import { offerIllustration } from '../core/offer-illustration';
++import { RevealDirective } from './reveal.directive';
+ 
+ type CardOffer = Offer & {
+   sellerLogoUrl?: string | null;
+@@ -17,9 +18,9 @@ type CardOffer = Offer & {
+ 
+ @Component({
+   selector: 'app-landing-offer-card',
+-  imports: [DatePipe, DecimalPipe, RouterLink],
++  imports: [DatePipe, DecimalPipe, RouterLink, RevealDirective],
+   template: `
+-    <article class="landing-offer-card">
++    <article class="landing-offer-card" appReveal>
+       <div class="offer-top">
+         <div class="offer-meta">
+           <span>{{ distanceLabel }}</span>
+@@ -62,7 +63,11 @@ type CardOffer = Offer & {
+         [disabled]="expired"
+         (click)="addToCart()"
+       >
+-        {{ expired ? 'Terminée' : justAdded() ? 'Ajouté ✓' : 'Ajouter au panier' }}
++        @if (justAdded() && !expired) {
++          <span class="btn-label--added">Ajouté ✓</span>
++        } @else {
++          {{ expired ? 'Terminée' : 'Ajouter au panier' }}
++        }
+       </button>
+       @if (message()) {
+         <p class="cart-feedback" role="status">{{ message() }}</p>
+diff --git a/work/frontend/src/app/shared/motion.ts b/frontend/src/app/shared/motion.ts
+new file mode 100644
+index 0000000..9a61398
+--- /dev/null
++++ b/frontend/src/app/shared/motion.ts
+@@ -0,0 +1,9 @@
++/** Utilitaires d'animation partagés (respect de prefers-reduced-motion). */
++export function prefersReducedMotion(): boolean {
++  return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
++}
++
++/** Comportement de défilement à passer à scrollBy/scrollTo : jamais « smooth » si l'utilisateur réduit les animations. */
++export function scrollBehavior(): ScrollBehavior {
++  return prefersReducedMotion() ? 'auto' : 'smooth';
++}
+diff --git a/work/frontend/src/app/shared/reveal.directive.ts b/frontend/src/app/shared/reveal.directive.ts
+new file mode 100644
+index 0000000..6d7687f
+--- /dev/null
++++ b/frontend/src/app/shared/reveal.directive.ts
+@@ -0,0 +1,88 @@
++import { isPlatformBrowser } from '@angular/common';
++import { Directive, ElementRef, Injectable, NgZone, OnDestroy, OnInit, PLATFORM_ID, inject } from '@angular/core';
++import { prefersReducedMotion } from './motion';
++
++/** Écart entre deux éléments qui apparaissent dans la même frame, et plafond pour éviter les longues cascades. */
++const STAGGER_MS = 60;
++const STAGGER_MAX_STEPS = 5;
++
++/**
++ * Un seul IntersectionObserver pour toute l'application.
++ * Les éléments qui entrent dans le viewport ensemble sont échelonnés (60 ms, plafonné à 300 ms) ;
++ * chaque élément n'est animé qu'une fois.
++ */
++@Injectable({ providedIn: 'root' })
++export class RevealObserver {
++  private readonly zone = inject(NgZone);
++  private observer?: IntersectionObserver;
++
++  observe(el: HTMLElement) {
++    const observer = this.ensureObserver();
++    if (!observer) return; // pas d'IntersectionObserver : le contenu reste visible
++    el.classList.add('reveal-init');
++    observer.observe(el);
++  }
++
++  unobserve(el: HTMLElement) {
++    this.observer?.unobserve(el);
++  }
++
++  private ensureObserver() {
++    if (this.observer) return this.observer;
++    if (typeof IntersectionObserver === 'undefined') return undefined;
++    // Hors zone Angular : aucune détection de changements déclenchée par le scroll.
++    this.zone.runOutsideAngular(() => {
++      this.observer = new IntersectionObserver((entries) => this.flush(entries), {
++        rootMargin: '0px 0px -6% 0px',
++        threshold: 0.08,
++      });
++    });
++    return this.observer;
++  }
++
++  private flush(entries: IntersectionObserverEntry[]) {
++    const visible = entries
++      .filter((entry) => entry.isIntersecting)
++      .sort((a, b) => {
++        const dy = a.boundingClientRect.top - b.boundingClientRect.top;
++        return Math.abs(dy) > 4 ? dy : a.boundingClientRect.left - b.boundingClientRect.left;
++      });
++
++    visible.forEach((entry, index) => {
++      const el = entry.target as HTMLElement;
++      this.observer?.unobserve(el);
++      el.style.setProperty('--reveal-delay', `${Math.min(index, STAGGER_MAX_STEPS) * STAGGER_MS}ms`);
++      el.classList.remove('reveal-init');
++      el.classList.add('reveal-in');
++      const done = (event: AnimationEvent) => {
++        if (event.target !== el) return; // ignore les animations des enfants
++        el.classList.remove('reveal-in');
++        el.style.removeProperty('--reveal-delay');
++        el.removeEventListener('animationend', done);
++      };
++      el.addEventListener('animationend', done);
++    });
++  }
++}
++
++/**
++ * Apparition douce (opacité + léger déplacement vertical) quand l'élément entre dans le viewport.
++ * Sans effet côté serveur, sans IntersectionObserver, ou si l'utilisateur préfère réduire les animations :
++ * l'élément reste alors simplement visible.
++ */
++@Directive({ selector: '[appReveal]' })
++export class RevealDirective implements OnInit, OnDestroy {
++  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
++  private readonly reveal = inject(RevealObserver);
++  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
++
++  ngOnInit() {
++    if (this.browser && !prefersReducedMotion()) {
++      this.reveal.observe(this.el);
++    }
++  }
++
++  ngOnDestroy() {
++    this.reveal.unobserve(this.el);
++  }
++}
+diff --git a/frontend/src/app/shared/vendor-carousel.component.ts b/frontend/src/app/shared/vendor-carousel.component.ts
+index 09f2212..768f12d 100644
+--- a/frontend/src/app/shared/vendor-carousel.component.ts
++++ b/frontend/src/app/shared/vendor-carousel.component.ts
+@@ -1,5 +1,7 @@
+ import { Component, ElementRef, computed, input, output, viewChild } from '@angular/core';
+ import type { Offer } from '../core/models';
++import { scrollBehavior } from './motion';
++import { RevealDirective } from './reveal.directive';
+ 
+ interface Vendor {
+   sellerId: string;
+@@ -9,9 +11,10 @@ interface Vendor {
+ 
+ @Component({
+   selector: 'app-vendor-carousel',
++  imports: [RevealDirective],
+   template: `
+     <section class="vendor-section" aria-labelledby="vendor-title">
+-      <div class="section-head">
++      <div class="section-head" appReveal>
+         <h2 class="section-chip" id="vendor-title">Par Vendeur</h2>
+         <div class="vendor-arrows">
+           <button type="button" aria-label="Défiler les commerces vers la gauche" (click)="scroll(-1)">
+@@ -33,6 +36,7 @@ interface Vendor {
+           <button
+             type="button"
+             class="vendor-logo"
++            appReveal
+             [class.is-selected]="vendor.sellerId === selectedSellerId()"
+             [attr.aria-pressed]="vendor.sellerId === selectedSellerId()"
+             [attr.aria-label]="'Commerce : ' + vendor.name"
+@@ -86,7 +90,7 @@ export class VendorCarouselComponent {
+   }
+ 
+   protected scroll(direction: number) {
+-    this.track()?.nativeElement.scrollBy({ left: direction * 240, behavior: 'smooth' });
++    this.track()?.nativeElement.scrollBy({ left: direction * 240, behavior: scrollBehavior() });
+   }
+ 
+   private focusSibling(event: KeyboardEvent, step: number) {
+diff --git a/frontend/src/styles.css b/frontend/src/styles.css
+index 122060a..0df5e22 100644
+--- a/frontend/src/styles.css
++++ b/frontend/src/styles.css
+@@ -134,7 +134,10 @@ a {
+   --wm-display: "Fredoka", "Nunito", "Trebuchet MS", system-ui, sans-serif;
+   --wm-body: "Nunito Sans", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+   --wm-arabic: "Tajawal", "IBM Plex Sans Arabic", Tahoma, sans-serif;
+-  --wm-ease: 220ms cubic-bezier(.2, .7, .3, 1);
++  /* Jetons de mouvement : micro 150-200 ms, standard 250-350 ms, entrée 400-650 ms */
++  --wm-curve: cubic-bezier(.16, 1, .3, 1);
++  --wm-ease: 300ms var(--wm-curve);
++  --wm-ease-micro: 180ms ease-out;
+ }
+ 
+ .landing-hero,
+@@ -211,12 +214,6 @@ a {
+   object-fit: contain;
+   object-position: center top;
+   pointer-events: none;
+-  animation: wm-float 6s ease-in-out infinite;
+-}
+-
+-@keyframes wm-float {
+-  0%, 100% { transform: translateY(0) rotate(-1deg); }
+-  50% { transform: translateY(-.55rem) rotate(1deg); }
+ }
+ 
+ .landing-hero__content {
+@@ -302,7 +299,7 @@ a {
+   border-radius: 999px;
+   font-weight: 800;
+   text-decoration: none;
+-  transition: transform var(--wm-ease), background var(--wm-ease), color var(--wm-ease), box-shadow var(--wm-ease);
++  transition: transform var(--wm-ease-micro), background var(--wm-ease-micro), color var(--wm-ease-micro), box-shadow var(--wm-ease-micro);
+ }
+ 
+ .hero-cta--primary {
+@@ -321,6 +318,7 @@ a {
+ .hero-cta--ghost:hover { background: #fff; color: var(--wm-green-deep); transform: translateY(-2px); }
+ 
+ .hero-cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
++.hero-cta:active { transform: scale(.98); }
+ 
+ /* ---------- Mise en page générale ---------- */
+ .landing-content {
+@@ -380,11 +378,13 @@ a {
+   font-size: 1.2rem;
+   line-height: 1;
+   cursor: pointer;
+-  transition: background var(--wm-ease), color var(--wm-ease), transform var(--wm-ease);
++  transition: background var(--wm-ease-micro), color var(--wm-ease-micro), transform var(--wm-ease-micro);
+ }
+ 
+ .carousel-arrow:hover,
+ .vendor-arrows button:hover { background: var(--wm-green-deep); color: #fff; transform: scale(1.05); }
++.carousel-arrow:active,
++.vendor-arrows button:active { transform: scale(.96); }
+ 
+ .category-track {
+   display: flex;
+@@ -425,7 +425,7 @@ a {
+   place-items: center;
+   border-radius: 50%;
+   background: #ffe2cc;
+-  transition: transform var(--wm-ease), box-shadow var(--wm-ease);
++  transition: transform var(--wm-ease), box-shadow var(--wm-ease), background var(--wm-ease);
+ }
+ 
+ .category-item:nth-child(6n + 2) .category-image { background: #dcebdd; }
+@@ -442,7 +442,8 @@ a {
+   object-fit: contain;
+ }
+ 
+-.category-item:hover .category-image { transform: translateY(-4px) scale(1.03); }
++.category-item:hover .category-image { transform: scale(1.04); }
++.category-item:active .category-image { transform: scale(.98); }
+ 
+ .category-item.is-selected .category-image {
+   box-shadow: 0 0 0 3px var(--wm-cream), 0 0 0 6px var(--wm-orange);
+@@ -508,7 +509,7 @@ a {
+   font-family: var(--wm-display);
+   font-size: 1.25rem;
+   font-weight: 600;
+-  transition: transform var(--wm-ease), box-shadow var(--wm-ease), background var(--wm-ease);
++  transition: transform var(--wm-ease), box-shadow var(--wm-ease), background var(--wm-ease), border-color var(--wm-ease);
+ }
+ 
+ .vendor-avatar img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
+@@ -525,6 +526,7 @@ a {
+ }
+ 
+ .vendor-logo:hover .vendor-avatar { transform: translateY(-3px); box-shadow: 0 .4rem 1rem rgb(40 107 70 / 18%); }
++.vendor-logo:active .vendor-avatar { transform: scale(.97); }
+ 
+ .vendor-logo.is-selected .vendor-avatar {
+   border-color: var(--wm-orange);
+@@ -564,7 +566,7 @@ a {
+ 
+ .daily-card:nth-child(2) { background: linear-gradient(135deg, #fff1dc 0%, #ffd7a8 100%); }
+ 
+-.daily-card:hover { transform: translateY(-4px); box-shadow: 0 1rem 2rem rgb(212 86 27 / 22%); }
++.daily-card:hover { transform: translateY(-3px); box-shadow: 0 1rem 2rem rgb(212 86 27 / 22%); }
+ .daily-card:focus-visible { outline: 3px solid var(--wm-green-deep); outline-offset: 3px; }
+ 
+ .discount-star {
+@@ -664,7 +666,7 @@ a {
+   transition: transform var(--wm-ease);
+ }
+ 
+-.daily-card:hover .daily-image { transform: scale(1.05) rotate(-2deg); }
++.daily-card:hover .daily-image { transform: scale(1.04); }
+ 
+ .daily-image-placeholder { grid-area: image; justify-self: end; align-self: center; color: #5b3a2c; font-size: .8rem; }
+ 
+@@ -760,12 +762,14 @@ a {
+   font-weight: 800;
+   white-space: nowrap;
+   cursor: pointer;
+-  transition: background var(--wm-ease), transform var(--wm-ease);
++  transition: background var(--wm-ease-micro), transform var(--wm-ease-micro);
+ }
+ 
+ .filter-submit { grid-column: span 3; }
+ .filter-submit:hover,
+ .state-button:hover { background: var(--wm-action-hover); transform: translateY(-1px); }
++.filter-submit:active,
++.state-button:active { transform: scale(.98); }
+ 
+ .active-filters {
+   display: flex;
+@@ -788,10 +792,11 @@ a {
+   font-size: .85rem;
+   font-weight: 700;
+   cursor: pointer;
+-  transition: background var(--wm-ease);
++  transition: background var(--wm-ease-micro), transform var(--wm-ease-micro);
+ }
+ 
+ .filter-chip:hover { background: #dcebdd; }
++.filter-chip:active { transform: scale(.97); }
+ 
+ .filter-reset {
+   min-height: 2.25rem;
+@@ -828,7 +833,7 @@ a {
+   color: var(--wm-green-deep);
+   font-weight: 800;
+   text-decoration: none;
+-  transition: background var(--wm-ease), color var(--wm-ease);
++  transition: background var(--wm-ease-micro), color var(--wm-ease-micro);
+ }
+ 
+ .offers-heading a:hover { background: var(--wm-green-deep); color: #fff; }
+@@ -855,7 +860,7 @@ a {
+ .landing-offer-card:hover {
+   border-color: var(--wm-green);
+   box-shadow: 0 .9rem 1.8rem rgb(40 107 70 / 14%);
+-  transform: translateY(-4px);
++  transform: translateY(-3px);
+ }
+ 
+ .offer-top {
+@@ -935,7 +940,7 @@ a {
+   transition: transform var(--wm-ease);
+ }
+ 
+-.landing-offer-card:hover .landing-offer-image img { transform: scale(1.06); }
++.landing-offer-card:hover .landing-offer-image img { transform: scale(1.04); }
+ 
+ .image-missing { height: 100%; display: grid; place-items: center; color: var(--wm-muted); font-size: .8rem; }
+ 
+@@ -997,19 +1002,20 @@ a {
+   font-size: 1rem;
+   font-weight: 800;
+   cursor: pointer;
+-  transition: background var(--wm-ease), transform var(--wm-ease);
++  transition: background var(--wm-ease-micro), transform var(--wm-ease-micro);
+ }
+ 
+ .add-cart-button:hover { background: var(--wm-action-hover); }
+-.add-cart-button:active { transform: scale(.97); }
++.add-cart-button:not(:disabled):hover { transform: translateY(-1px); }
++.add-cart-button:not(:disabled):active { transform: scale(.98); }
+ 
+ .add-cart-button.is-added {
+   background: var(--wm-green-deep);
+-  animation: wm-pop 360ms cubic-bezier(.3, 1.6, .5, 1);
++  animation: wm-pop 300ms var(--wm-curve);
+ }
+ 
+ @keyframes wm-pop {
+-  0% { transform: scale(.94); }
++  0% { transform: scale(.98); }
+   100% { transform: scale(1); }
+ }
+ 
+@@ -1166,8 +1172,22 @@ a {
+   }
+ 
+   /* le formulaire reste dans le DOM : ses valeurs persistent quand le panneau est fermé */
+-  .landing-filters { display: none; margin-block-start: .6rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+-  .landing-filters.is-open { display: grid; animation: wm-drawer 240ms ease-out; }
++  .landing-filters {
++    display: none;
++    margin-block-start: .6rem;
++    grid-template-columns: repeat(2, minmax(0, 1fr));
++    opacity: 0;
++    transform: translateY(-.5rem);
++    /* repli sans « display » pour les navigateurs qui ne savent pas l'animer */
++    transition: opacity 220ms ease-out, transform 220ms var(--wm-curve);
++    transition: opacity 220ms ease-out, transform 220ms var(--wm-curve), display 220ms allow-discrete;
++  }
++
++  .landing-filters.is-open { display: grid; opacity: 1; transform: none; }
++
++  @starting-style {
++    .landing-filters.is-open { opacity: 0; transform: translateY(-.5rem); }
++  }
+ 
+   .field--search,
+   .field--city,
+@@ -1179,11 +1199,6 @@ a {
+   .filter-submit { grid-column: 1 / -1; }
+ }
+ 
+-@keyframes wm-drawer {
+-  from { opacity: 0; transform: translateY(-.5rem); }
+-  to { opacity: 1; transform: none; }
+-}
+-
+ @media (max-width: 600px) {
+   .landing-hero {
+     width: calc(100% - 1.5rem);
+@@ -1252,6 +1267,107 @@ a {
+   .offer-loading .skeleton-grid { grid-template-columns: minmax(0, 1fr); }
+ }
+ 
++/* ==========================================================================
++   Motion — doux, court, uniquement transform + opacity.
++   Les états hover/active/focus des composants sont réglés dans leurs règles.
++   Ici : entrées (hero, révélation au scroll, états) et micro-retours.
++   ========================================================================== */
++@keyframes wm-reveal {
++  from { opacity: 0; transform: translateY(14px); }
++  to { opacity: 1; transform: none; }
++}
++
++@keyframes wm-rise {
++  from { opacity: 0; transform: translateY(12px); }
++  to { opacity: 1; transform: none; }
++}
++
++@keyframes wm-settle {
++  from { opacity: 0; transform: scale(.97); }
++  to { opacity: 1; transform: none; }
++}
++
++@keyframes wm-nudge {
++  from { opacity: 0; transform: translateY(4px); }
++  to { opacity: 1; transform: none; }
++}
++
++@keyframes wm-pop-in {
++  from { opacity: 0; transform: scale(.94); }
++  to { opacity: 1; transform: none; }
++}
++
++@keyframes wm-fade {
++  from { opacity: 0; }
++  to { opacity: 1; }
++}
++
++@keyframes wm-float {
++  0%, 100% { transform: translateY(0) rotate(0); }
++  50% { transform: translateY(-.55rem) rotate(1deg); }
++}
++
++@keyframes wm-drift {
++  from { transform: translate(0, 0); }
++  to { transform: translate(.6rem, .4rem); }
++}
++
++@keyframes wm-bump {
++  0%, 100% { transform: scale(1); }
++  40% { transform: scale(1.12); }
++}
++
++/* Transitions de couleur / pression (hors media : inoffensives, neutralisées par reduced-motion) */
++.vendor-name,
++.category-item > span:last-child { transition: color var(--wm-ease); }
++
++.replace-cart-button { transition: transform var(--wm-ease-micro), background var(--wm-ease-micro); }
++.replace-cart-button:active { transform: scale(.98); }
++
++.filters-toggle { transition: background var(--wm-ease-micro), transform var(--wm-ease-micro); }
++.filters-toggle:active { transform: scale(.98); }
++
++.btn-label--added { display: inline-block; }
++
++.button {
++  transition: background-color var(--wm-ease-micro), color var(--wm-ease-micro), transform var(--wm-ease-micro);
++}
++
++.button:not(:disabled):hover { transform: translateY(-1px); }
++.button:not(:disabled):active { transform: scale(.98); }
++
++@media (prefers-reduced-motion: no-preference) {
++  /* Révélation au scroll (directive appReveal) : masqué seulement quand le script a pris la main */
++  .reveal-init { opacity: 0; }
++  .reveal-in { animation: wm-reveal 400ms var(--wm-curve) var(--reveal-delay, 0ms) backwards; }
++
++  /* Hero : une seule séquence au chargement — logo, titre (+80), texte (+180), actions (+330), visuel */
++  .landing-hero__blob { animation: wm-fade 700ms ease-out backwards, wm-drift 9s ease-in-out 700ms infinite alternate; }
++  .landing-hero__blob--leaf { animation-duration: 700ms, 11s; }
++  /* le flottement du sac démarre quand son entrée est terminée (60 + 650 ms) */
++  .landing-hero__bag { animation: wm-settle 650ms var(--wm-curve) 60ms backwards, wm-float 6s ease-in-out 710ms infinite; }
++  .landing-hero__arabic { animation: wm-rise 560ms var(--wm-curve) backwards; }
++  .landing-hero__title { animation: wm-rise 560ms var(--wm-curve) 80ms backwards; }
++  .landing-hero__lead { animation: wm-rise 560ms var(--wm-curve) 180ms backwards; }
++  .landing-hero__actions { animation: wm-rise 560ms var(--wm-curve) 330ms backwards; }
++
++  /* États : chargement, vide, erreur, démo */
++  .landing-state,
++  .daily-empty { animation: wm-rise 360ms var(--wm-curve) backwards; }
++  .offer-loading,
++  .demo-banner { animation: wm-fade 250ms ease-out backwards; }
++
++  /* Retours d'action : panier, puces de filtre */
++  .cart-feedback,
++  .replace-cart-button { animation: wm-nudge 250ms var(--wm-curve) backwards; }
++  .btn-label--added { animation: wm-nudge 220ms var(--wm-curve) backwards; }
++  .filter-chip,
++  .filters-toggle__count { animation: wm-pop-in 200ms var(--wm-curve) backwards; }
++
++  /* Compteur du panier (directive appCountBump, à brancher dans l'en-tête) */
++  .is-bumped { animation: wm-bump 300ms var(--wm-curve); }
++}
++
+ @media (prefers-reduced-motion: reduce) {
+   *,
+   *::before,
+@@ -1259,6 +1375,8 @@ a {
+     scroll-behavior: auto !important;
+     animation-duration: .01ms !important;
+     animation-iteration-count: 1 !important;
++    animation-delay: 0s !important;
+     transition-duration: .01ms !important;
++    transition-delay: 0s !important;
+   }
+ }

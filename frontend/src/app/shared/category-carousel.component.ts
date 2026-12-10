@@ -1,5 +1,7 @@
 import { Component, ElementRef, input, output, viewChild } from '@angular/core';
 import type { Category } from '../core/models';
+import { scrollBehavior } from './motion';
+import { RevealDirective } from './reveal.directive';
 
 interface CategoryItem {
   label: string;
@@ -11,9 +13,12 @@ interface CategoryItem {
 
 @Component({
   selector: 'app-category-carousel',
+  imports: [RevealDirective],
   template: `
     <section class="category-section" id="categories" aria-labelledby="category-title">
-      <h2 class="section-chip" id="category-title">Par Catégorie</h2>
+      <div class="section-head" appReveal>
+        <h2 class="section-chip" id="category-title">Par Catégorie</h2>
+      </div>
       <div class="carousel-frame">
         <button class="carousel-arrow" type="button" aria-label="Défiler les catégories vers la gauche" (click)="scroll(-1)">←</button>
         <div
@@ -26,6 +31,7 @@ interface CategoryItem {
             <button
               class="category-item"
               type="button"
+              appReveal
               style="scroll-snap-align: start;"
               [class.is-selected]="item.categoryId !== '' && item.categoryId === selectedCategoryId()"
               [attr.aria-pressed]="item.categoryId !== '' && item.categoryId === selectedCategoryId()"
@@ -81,7 +87,7 @@ export class CategoryCarouselComponent {
   }
 
   protected scroll(direction: number) {
-    this.track()?.nativeElement.scrollBy({ left: direction * 250, behavior: 'smooth' });
+    this.track()?.nativeElement.scrollBy({ left: direction * 250, behavior: scrollBehavior() });
   }
 
   private normalize(value: string) {
