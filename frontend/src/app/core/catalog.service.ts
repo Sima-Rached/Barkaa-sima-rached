@@ -30,6 +30,7 @@ interface ApiOffer {
   latitude: number | string | null;
   longitude: number | string | null;
   fulfillment_methods: string[];
+  distance_km?: number | string | null;
   images?: Array<{ id: string; url: string; alt_text: string | null }>;
 }
 
@@ -124,6 +125,7 @@ export class CatalogService {
       latitude: offer.latitude == null ? null : Number(offer.latitude),
       longitude: offer.longitude == null ? null : Number(offer.longitude),
       fulfillmentMethods: offer.fulfillment_methods ?? [],
+      ...(offer.distance_km == null ? {} : { distanceKm: Number(offer.distance_km) }),
       images: (offer.images ?? []).map((image) => ({
         id: image.id,
         url: image.url,

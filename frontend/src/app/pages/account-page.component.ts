@@ -16,97 +16,118 @@ import { SellerDashboardComponent } from './seller-dashboard.component';
     SellerDashboardComponent,
   ],
   template: `
-    <section class="account">
-      <p class="eyebrow">Votre espace Barkaa</p>
-      <h1>Bienvenue{{ auth.user()?.firstName ? ', ' + auth.user()?.firstName : '' }}.</h1>
-      <p class="intro">Retrouvez vos informations de compte et suivez les commandes passées sur Barkaa.</p>
+    <section class="page account">
       @if (auth.user(); as user) {
-        <div class="account-card">
+        <header class="account-hero">
           <span class="account-avatar" aria-hidden="true">{{ user.firstName.slice(0, 1) }}</span>
-          <div><strong>{{ user.firstName }} {{ user.lastName }}</strong><p>{{ user.email }}</p></div>
-          <span class="role">{{ user.role }}</span>
-        </div>
-        <section class="profile-management" aria-labelledby="profile-title">
-          <div class="management-heading">
-            <h2 id="profile-title">Mes informations</h2>
-            <p>Modifiez les informations associées à votre compte.</p>
+          <div class="account-hero__text">
+            <p class="eyebrow">Votre espace Barkaa</p>
+            <h1>Bonjour, {{ user.firstName }}</h1>
+            <p>{{ user.email }} · <span class="badge">{{ roleLabels[user.role] }}</span></p>
           </div>
-          <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
-            <label for="profile-first-name">Prénom</label>
-            <input id="profile-first-name" formControlName="firstName" autocomplete="given-name" />
-            <label for="profile-last-name">Nom</label>
-            <input id="profile-last-name" formControlName="lastName" autocomplete="family-name" />
-            <label for="profile-email">Adresse e-mail</label>
-            <input id="profile-email" type="email" formControlName="email" autocomplete="email" />
-            @if (profileError()) { <p class="form-error" role="alert">{{ profileError() }}</p> }
-            @if (profileSuccess()) { <p class="form-success" role="status">{{ profileSuccess() }}</p> }
-            <button class="management-button" type="submit" [disabled]="profileForm.invalid || savingProfile()">
-              {{ savingProfile() ? 'Enregistrement…' : 'Enregistrer mes informations' }}
-            </button>
-          </form>
+          <div class="quick-actions">
+            @if (user.role === 'CUSTOMER') {
+              <a class="button button--secondary" routerLink="/orders">Mes commandes</a>
+            }
+            @if (user.role === 'SELLER') {
+              <a class="button button--secondary" routerLink="/seller/shop">Ma boutique</a>
+            }
+            @if (user.role === 'SELLER' || user.role === 'ADMIN') {
+              <a class="button button--primary" routerLink="/seller/offers">Gérer les offres</a>
+            }
+            @if (user.role === 'ADMIN') {
+              <a class="button button--secondary" routerLink="/admin">Administration</a>
+              <a class="button button--secondary" routerLink="/admin/sellers">Commerçants</a>
+            }
+            <a class="button button--secondary" routerLink="/marketplace">Découvrir les offres</a>
+          </div>
+        </header>
 
-          <div class="management-heading password-heading">
-            <h2>Mot de passe</h2>
-            <p>Confirmez votre mot de passe actuel avant d’en choisir un nouveau.</p>
-          </div>
-          <form [formGroup]="passwordForm" (ngSubmit)="savePassword()">
-            <label for="current-password">Mot de passe actuel</label>
-            <input id="current-password" type="password" formControlName="currentPassword" autocomplete="current-password" />
-            <label for="new-password">Nouveau mot de passe</label>
-            <input id="new-password" type="password" formControlName="newPassword" autocomplete="new-password" />
-            @if (passwordError()) { <p class="form-error" role="alert">{{ passwordError() }}</p> }
-            @if (passwordSuccess()) { <p class="form-success" role="status">{{ passwordSuccess() }}</p> }
-            <button class="management-button" type="submit" [disabled]="passwordForm.invalid || savingPassword()">
-              {{ savingPassword() ? 'Mise à jour…' : 'Changer le mot de passe' }}
-            </button>
-          </form>
-        </section>
         @switch (user.role) {
           @case ('CUSTOMER') { <app-customer-dashboard /> }
           @case ('SELLER') { <app-seller-dashboard /> }
           @case ('ADMIN') { <app-admin-dashboard /> }
         }
+
+        <section class="settings" aria-labelledby="profile-title">
+          <h2 id="profile-title" class="settings__title">Paramètres du compte</h2>
+          <div class="settings__grid">
+            <form class="card settings__card" [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+              <h3>Mes informations</h3>
+              <p class="settings__hint">Modifiez les informations associées à votre compte.</p>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="profile-first-name">Prénom</label>
+                  <input id="profile-first-name" formControlName="firstName" autocomplete="given-name" />
+                </div>
+                <div class="field">
+                  <label for="profile-last-name">Nom</label>
+                  <input id="profile-last-name" formControlName="lastName" autocomplete="family-name" />
+                </div>
+                <div class="field field--full">
+                  <label for="profile-email">Adresse e-mail</label>
+                  <input id="profile-email" type="email" formControlName="email" autocomplete="email" />
+                </div>
+              </div>
+              @if (profileError()) { <p class="form-error" role="alert">{{ profileError() }}</p> }
+              @if (profileSuccess()) { <p class="form-success" role="status">{{ profileSuccess() }}</p> }
+              <button class="button button--primary" type="submit" [disabled]="profileForm.invalid || savingProfile()">
+                {{ savingProfile() ? 'Enregistrement…' : 'Enregistrer mes informations' }}
+              </button>
+            </form>
+
+            <form class="card settings__card" [formGroup]="passwordForm" (ngSubmit)="savePassword()">
+              <h3>Mot de passe</h3>
+              <p class="settings__hint">Confirmez votre mot de passe actuel avant d’en choisir un nouveau.</p>
+              <div class="form-grid">
+                <div class="field field--full">
+                  <label for="current-password">Mot de passe actuel</label>
+                  <input id="current-password" type="password" formControlName="currentPassword" autocomplete="current-password" />
+                </div>
+                <div class="field field--full">
+                  <label for="new-password">Nouveau mot de passe</label>
+                  <input id="new-password" type="password" formControlName="newPassword" autocomplete="new-password" />
+                </div>
+              </div>
+              @if (passwordError()) { <p class="form-error" role="alert">{{ passwordError() }}</p> }
+              @if (passwordSuccess()) { <p class="form-success" role="status">{{ passwordSuccess() }}</p> }
+              <button class="button button--secondary" type="submit" [disabled]="passwordForm.invalid || savingPassword()">
+                {{ savingPassword() ? 'Mise à jour…' : 'Changer le mot de passe' }}
+              </button>
+            </form>
+          </div>
+        </section>
       } @else {
-        <div class="account-card account-card--notice">
-          <div><strong>Session à actualiser</strong><p>Reconnectez-vous pour charger les informations de votre espace.</p></div>
-          <a class="button button--secondary" routerLink="/login">Se reconnecter</a>
+        <div class="state-card">
+          <h2>Session à actualiser</h2>
+          <p>Reconnectez-vous pour charger les informations de votre espace.</p>
+          <a class="button button--primary" routerLink="/login">Se reconnecter</a>
         </div>
       }
-      <a class="button" routerLink="/marketplace">Découvrir les offres</a>
     </section>
   `,
   styles: `
     :host { display: block; }
-    .account { width: min(100% - 3rem, 50rem); min-height: 28rem; margin: 0 auto; padding: 3rem 0 1rem; }
-    .eyebrow { margin: 0 0 .7rem; color: var(--green); font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
-    h1 { margin: 0; font-size: clamp(2.5rem, 6vw, 4rem); letter-spacing: -.065em; }
-    .intro { max-width: 34rem; margin: .8rem 0 1.8rem; color: var(--muted); line-height: 1.6; }
-    .account-card { display: flex; align-items: center; gap: 1rem; padding: 1.1rem; border: 1px solid var(--line); border-radius: .9rem; background: white; }
-    .account-avatar { display: grid; width: 3rem; aspect-ratio: 1; place-items: center; border-radius: 50%; background: var(--green-pale); color: var(--green-dark); font-size: 1.2rem; font-weight: 800; }
-    .account-card strong { color: var(--ink); }
-    .account-card p { margin: .25rem 0 0; color: var(--muted); font-size: .88rem; }
-    .role { margin-left: auto; color: var(--green); font-size: .75rem; font-weight: 800; }
-    .account-card--notice { justify-content: space-between; }
-    .account-card--notice .button { margin: 0; white-space: nowrap; }
-    .profile-management { margin: 1.25rem 0; padding: 1.25rem; border: 1px solid var(--line); border-radius: .9rem; background: white; }
-    .management-heading h2 { margin: 0; font-size: 1.15rem; }
-    .management-heading p { margin: .25rem 0 .85rem; color: var(--muted); font-size: .85rem; }
-    .profile-management form { display: grid; gap: .45rem; }
-    .profile-management label { margin-top: .2rem; color: var(--ink-soft); font-size: .83rem; font-weight: 700; }
-    .profile-management input { min-height: 2.7rem; padding: 0 .75rem; border: 1px solid var(--line); border-radius: .5rem; }
-    .management-button { min-height: 2.8rem; margin-top: .45rem; border: 0; border-radius: .55rem; background: var(--green); color: white; font-weight: 750; cursor: pointer; }
-    .management-button:disabled { opacity: .55; cursor: not-allowed; }
-    .password-heading { margin-top: 1.5rem; }
-    .form-error, .form-success { margin: .25rem 0; font-size: .82rem; }
-    .form-error { color: #a44337; }
-    .form-success { color: var(--green-dark); }
-    .button { display: inline-flex; min-height: 2.8rem; align-items: center; margin-top: 1.25rem; padding: .65rem 1rem; border-radius: .65rem; background: var(--green); color: white; font-weight: 750; text-decoration: none; }
-    .button--secondary { margin-right: .6rem; background: var(--green-pale); color: var(--green-dark); }
-    @media (max-width: 480px) { .account { width: min(100% - 2rem, 50rem); padding-top: 2.5rem; } }
+    .account-hero { display: flex; align-items: center; flex-wrap: wrap; gap: 1.25rem; padding: 1.75rem; border-radius: var(--radius-lg); background: var(--butter); border: 1.5px solid var(--cocoa); box-shadow: var(--shadow-pop); animation: rise .6s cubic-bezier(.2,.9,.3,1.2) both; }
+    .account-avatar { width: 4rem; height: 4rem; display: grid; place-items: center; border-radius: 1.25rem; background: var(--brand); color: #fff; font-size: 1.6rem; font-weight: 800; text-transform: uppercase; box-shadow: var(--shadow-lg); }
+    .account-hero__text { flex: 1; min-width: 14rem; }
+    .account-hero__text .eyebrow { margin-bottom: .25rem; }
+    .account-hero h1 { margin: 0; font-size: clamp(1.6rem, 3.5vw, 2.2rem); font-weight: 800; }
+    .account-hero__text p:last-child { margin: .35rem 0 0; color: var(--muted); font-size: .92rem; }
+    .quick-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .settings { margin-top: 2.5rem; }
+    .settings__title { margin: 0 0 1rem; font-size: 1.3rem; font-weight: 800; }
+    .settings__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    .settings__card { display: grid; align-content: start; gap: 1rem; padding: 1.5rem; }
+    .settings__card h3 { margin: 0; font-size: 1.05rem; }
+    .settings__hint { margin: -.6rem 0 0; color: var(--muted); font-size: .86rem; }
+    .settings__card .button { justify-self: start; }
+    @media (max-width: 820px) { .settings__grid { grid-template-columns: 1fr; } }
   `,
 })
 export class AccountPageComponent {
   protected readonly auth = inject(AuthService);
+  protected readonly roleLabels = { CUSTOMER: 'Client', SELLER: 'Vendeur', ADMIN: 'Administrateur' } as const;
   private readonly formBuilder = inject(FormBuilder).nonNullable;
   protected readonly savingProfile = signal(false);
   protected readonly savingPassword = signal(false);

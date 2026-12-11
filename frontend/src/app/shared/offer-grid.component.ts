@@ -12,6 +12,11 @@ import { LandingOfferCardComponent } from './landing-offer-card.component';
       }
     </div>
   `,
+  styles: `
+    .offer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1.25rem; }
+    @media (max-width: 520px) { .offer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; } }
+    @media (max-width: 380px) { .offer-grid { grid-template-columns: 1fr; } }
+  `,
 })
 export class OfferGridComponent {
   readonly offers = input<Offer[]>([]);

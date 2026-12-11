@@ -49,6 +49,9 @@ export interface OfferGeoFilters {
   radiusKm: number;
 }
 
+/** Rayon de « Autour de moi » : distance de marche ou court trajet. */
+export const DEFAULT_RADIUS_KM = 5;
+
 export function parseGeoFilters(latitude: unknown, longitude: unknown, radiusKm: unknown) {
   const hasLatitude = latitude !== undefined;
   const hasLongitude = longitude !== undefined;
@@ -74,7 +77,7 @@ export function parseGeoFilters(latitude: unknown, longitude: unknown, radiusKm:
   }).safeParse({
     latitude: Number(latitude),
     longitude: Number(longitude),
-    radiusKm: radiusKm === undefined || typeof radiusKm !== 'string' ? 25 : Number(radiusKm),
+    radiusKm: radiusKm === undefined || typeof radiusKm !== 'string' ? DEFAULT_RADIUS_KM : Number(radiusKm),
   });
 
   return parsed.success
@@ -152,17 +155,18 @@ offersRouter.get('/', async (request, response) => {
         AND s.longitude BETWEEN ${grandTunisBounds.minLongitude} AND ${grandTunisBounds.maxLongitude})`,
     );
   }
+  let distanceSql: string | null = null;
   if (geo.filters) {
     const latitude = addValue(geo.filters.latitude);
     const longitude = addValue(geo.filters.longitude);
     const radiusKm = addValue(geo.filters.radiusKm);
-    where.push(
-      `s.latitude IS NOT NULL AND s.longitude IS NOT NULL AND
-       6371 * ACOS(GREATEST(-1, LEAST(1,
+    distanceSql = `6371 * ACOS(GREATEST(-1, LEAST(1,
          SIN(RADIANS(s.latitude)) * SIN(RADIANS(${latitude})) +
          COS(RADIANS(s.latitude)) * COS(RADIANS(${latitude})) *
          COS(RADIANS(s.longitude - ${longitude}))
-       ))) <= ${radiusKm}`,
+       )))`;
+    where.push(
+      `s.latitude IS NOT NULL AND s.longitude IS NOT NULL AND ${distanceSql} <= ${radiusKm}`,
     );
   }
 
@@ -181,11 +185,12 @@ offersRouter.get('/', async (request, response) => {
     `SELECT o.*, c.name AS category_name, s.shop_name, s.city,
             ROUND(s.latitude::numeric, 2) AS latitude,
             ROUND(s.longitude::numeric, 2) AS longitude
+            ${distanceSql ? `, ROUND((${distanceSql})::numeric, 1) AS distance_km` : ''}
      FROM offers o
      JOIN categories c ON c.id = o.category_id
      JOIN sellers s ON s.id = o.seller_id
      WHERE ${where.join(' AND ')}
-     ORDER BY o.expires_at ASC, o.discounted_price ASC
+     ORDER BY ${distanceSql ? `${distanceSql} ASC, ` : ''}o.expires_at ASC, o.discounted_price ASC
      LIMIT ${limitParam} OFFSET ${offsetParam}`,
     values,
   );
@@ -199,6 +204,28 @@ offersRouter.get('/', async (request, response) => {
     },
   });
 });
+
+offersRouter.get(
+  '/mine',
+  authenticate,
+  authorize('SELLER', 'ADMIN'),
+  async (request: AuthenticatedRequest, response) => {
+    if (!request.user) {
+      response.status(401).json({ error: 'Authentication required' });
+      return;
+    }
+    const result = await pool.query(
+      `SELECT o.*, c.name AS category_name, s.shop_name, s.city
+       FROM offers o
+       JOIN categories c ON c.id = o.category_id
+       JOIN sellers s ON s.id = o.seller_id
+       WHERE s.user_id = $1 OR $2 = 'ADMIN'
+       ORDER BY o.created_at DESC`,
+      [request.user.id, request.user.role],
+    );
+    response.json({ items: result.rows });
+  },
+);
 
 offersRouter.get('/:id', async (request, response) => {
   const result = await pool.query(
@@ -350,15 +377,24 @@ offersRouter.delete(
       response.status(401).json({ error: 'Authentication required' });
       return;
     }
-    const result = await pool.query(
-      `DELETE FROM offers o
-       USING sellers s
-       WHERE o.seller_id = s.id
-         AND o.id = $1
-         AND (s.user_id = $2 OR $3 = 'ADMIN')
-       RETURNING o.id`,
-      [request.params['id'], request.user.id, request.user.role],
-    );
+    let result;
+    try {
+      result = await pool.query(
+        `DELETE FROM offers o
+         USING sellers s
+         WHERE o.seller_id = s.id
+           AND o.id = $1
+           AND (s.user_id = $2 OR $3 = 'ADMIN')
+         RETURNING o.id`,
+        [request.params['id'], request.user.id, request.user.role],
+      );
+    } catch (error) {
+      if (typeof error === 'object' && error !== null && 'code' in error && error.code === '23503') {
+        response.status(409).json({ error: 'Offer has orders and cannot be deleted; set it INACTIVE instead' });
+        return;
+      }
+      throw error;
+    }
     if (result.rowCount === 0) {
       response.status(404).json({ error: 'Offer not found or access denied' });
       return;

@@ -67,13 +67,15 @@ interface DashboardState {
   `,
   styles: `
     :host { display: block; }
-    .dashboard { display: grid; gap: 1rem; margin-top: 2rem; }
+    .dashboard { display: grid; gap: 1.25rem; margin-top: 2rem; }
+    .dashboard > h2 { font-size: 1.3rem; font-weight: 800; }
     h2, h3 { margin: 0; letter-spacing: -.03em; }
     .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
-    .metrics article, .panel, .state-card { padding: 1rem; border: 1px solid var(--line); border-radius: .85rem; background: white; }
+    .metrics article, .panel, .state-card { padding: 1rem; border: 1.5px solid var(--cocoa); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); }
     .metrics article { display: grid; gap: .45rem; }
     .metrics span, .chart-column small, .order-list small { color: var(--muted); font-size: .82rem; }
-    .metrics strong { font-size: 1.4rem; }
+    .metrics article { padding: 1.25rem; }
+    .metrics strong { font-size: 1.75rem; font-weight: 800; letter-spacing: -.03em; }
     .panel { display: grid; gap: 1rem; }
     .order-chart { display: flex; height: 7rem; align-items: end; gap: 1rem; padding: 0 0 .4rem; border-bottom: 1px solid var(--line); }
     .chart-column { display: grid; width: 2.4rem; height: 100%; justify-items: center; align-content: end; gap: .35rem; }
@@ -85,8 +87,7 @@ interface DashboardState {
     .state-card { display: grid; min-height: 11rem; place-items: center; align-content: center; gap: .6rem; text-align: center; }
     .state-card h2, .state-card h3, .state-card p { margin: 0; }
     .state-card p { color: var(--muted); }
-    .state-card--error { border-color: #edc0b9; background: #fff8f6; }
-    .button { display: inline-flex; min-height: 2.7rem; align-items: center; padding: .6rem .9rem; border-radius: .6rem; background: var(--green); color: white; font-weight: 700; text-decoration: none; }
+    .state-card--error { border-color: var(--danger); background: var(--danger-pale); }
     @media (max-width: 600px) { .metrics { grid-template-columns: 1fr; } }
   `,
 })

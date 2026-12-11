@@ -73,6 +73,91 @@ sellersRouter.post(
   },
 );
 
+const SELLER_COLUMNS = 'id, user_id, shop_name, phone, address, city, latitude, longitude, status';
+
+/** Administration : tous les commerçants, filtrables par statut. */
+sellersRouter.get('/', authenticate, authorize('ADMIN'), async (request, response) => {
+  const status = request.query['status'];
+  if (status !== undefined && !['PENDING', 'APPROVED', 'SUSPENDED'].includes(String(status))) {
+    response.status(400).json({ error: 'Invalid seller status' });
+    return;
+  }
+  const result = await pool.query(
+    `SELECT s.id, s.user_id, s.shop_name, s.phone, s.address, s.city, s.latitude, s.longitude,
+            s.status, s.created_at, u.email, u.first_name, u.last_name,
+            (SELECT COUNT(*)::int FROM offers o WHERE o.seller_id = s.id) AS offer_count
+     FROM sellers s
+     JOIN users u ON u.id = s.user_id
+     WHERE $1::text IS NULL OR s.status = $1
+     ORDER BY CASE s.status WHEN 'PENDING' THEN 0 WHEN 'APPROVED' THEN 1 ELSE 2 END, s.created_at DESC`,
+    [status === undefined ? null : String(status)],
+  );
+  response.json({ items: result.rows });
+});
+
+sellersRouter.get(
+  '/me',
+  authenticate,
+  authorize('SELLER', 'ADMIN'),
+  async (request: AuthenticatedRequest, response) => {
+    if (!request.user) {
+      response.status(401).json({ error: 'Authentication required' });
+      return;
+    }
+    const result = await pool.query(`SELECT ${SELLER_COLUMNS} FROM sellers WHERE user_id = $1`, [request.user.id]);
+    if (result.rowCount === 0) {
+      response.status(404).json({ error: 'Seller profile not found' });
+      return;
+    }
+    response.json(result.rows[0]);
+  },
+);
+
+/** Position de la boutique : sert à la carte et à la recherche « Autour de moi ». */
+export const sellerLocationSchema = z.object({
+  address: z.string().trim().max(500).optional(),
+  city: z.string().trim().min(1).max(100).optional(),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+});
+
+sellersRouter.patch(
+  '/me/location',
+  authenticate,
+  authorize('SELLER', 'ADMIN'),
+  async (request: AuthenticatedRequest, response) => {
+    const parsed = sellerLocationSchema.safeParse(request.body);
+    if (!parsed.success) {
+      response.status(400).json({ error: 'Invalid seller location', details: parsed.error.issues });
+      return;
+    }
+    if (!request.user) {
+      response.status(401).json({ error: 'Authentication required' });
+      return;
+    }
+    // Contrairement à /request, ne repasse pas le vendeur en PENDING.
+    const result = await pool.query(
+      `UPDATE sellers
+       SET latitude = $1, longitude = $2,
+           address = COALESCE($3, address), city = COALESCE($4, city), updated_at = NOW()
+       WHERE user_id = $5
+       RETURNING ${SELLER_COLUMNS}`,
+      [
+        parsed.data.latitude,
+        parsed.data.longitude,
+        parsed.data.address ?? null,
+        parsed.data.city ?? null,
+        request.user.id,
+      ],
+    );
+    if (result.rowCount === 0) {
+      response.status(404).json({ error: 'Seller profile not found' });
+      return;
+    }
+    response.json(result.rows[0]);
+  },
+);
+
 const sellerStatusSchema = z.object({
   status: z.enum(['APPROVED', 'SUSPENDED']),
 });

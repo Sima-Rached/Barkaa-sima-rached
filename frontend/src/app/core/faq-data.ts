@@ -66,7 +66,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: 'acheter',
     question: 'Puis-je commander chez plusieurs commerçants à la fois ?',
     answer:
-      'Non, un panier ne contient que des offres d’un même commerçant. Si vous ajoutez l’offre d’un autre commerçant, Barkaa vous propose de vider le panier actuel pour la remplacer.',
+      'Oui. Votre panier peut mélanger plusieurs commerçants : à la validation, une commande est créée pour chacun, avec son propre mode de réception (retrait ou livraison). Les commandes sont enregistrées ensemble : si l’une n’est plus disponible, aucune n’est passée.',
   },
   {
     id: 'retrait-livraison',
@@ -110,8 +110,8 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: 'vendeurs',
     question: 'Comment devenir vendeur partenaire ?',
     answer:
-      'Les commerçants sont validés par l’équipe Barkaa avant de pouvoir publier des offres. Écrivez-nous depuis la page Contact (sujet « Devenir vendeur partenaire ») et nous reviendrons vers vous.',
-    link: { label: 'Devenir vendeur partenaire', route: '/contact' },
+      'Créez un compte vendeur depuis « Devenir vendeur partenaire » : décrivez votre commerce et placez-le sur la carte. L’équipe Barkaa valide ensuite votre boutique ; vous suivez l’avancement dans « Ma boutique » et pouvez publier dès la validation.',
+    link: { label: 'Devenir vendeur partenaire', route: '/devenir-vendeur' },
   },
   {
     id: 'compte-necessaire',
@@ -126,7 +126,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: 'compte',
     question: 'Dois-je partager ma position ?',
     answer:
-      'Non, c’est facultatif. Si vous acceptez, la marketplace peut chercher des offres autour de vous. Sans position, la recherche par ville ou par zone reste disponible.',
+      'Non, c’est facultatif. Si vous acceptez, la marketplace cherche les offres dans un rayon de 5 km autour de vous. Sans position, la recherche par ville ou par zone reste disponible.',
   },
   {
     id: 'mot-de-passe',

@@ -1,7 +1,5 @@
-import { Component, ElementRef, computed, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, input, output, signal, viewChild } from '@angular/core';
 import type { Offer } from '../core/models';
-import { scrollBehavior } from './motion';
-import { RevealDirective } from './reveal.directive';
 
 interface Vendor {
   sellerId: string;
@@ -11,52 +9,58 @@ interface Vendor {
 
 @Component({
   selector: 'app-vendor-carousel',
-  imports: [RevealDirective],
   template: `
-    <section class="vendor-section" aria-labelledby="vendor-title">
-      <div class="section-head" appReveal>
-        <h2 class="section-chip" id="vendor-title">Par Vendeur</h2>
-        <div class="vendor-arrows">
-          <button type="button" aria-label="Défiler les commerces vers la gauche" (click)="scroll(-1)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
-          </button>
-          <button type="button" aria-label="Défiler les commerces vers la droite" (click)="scroll(1)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
-          </button>
-        </div>
-      </div>
-      <div
-        #track
-        class="vendor-track"
-        role="group"
-        aria-label="Commerces présents dans les offres"
-        (keydown)="onKeydown($event)"
-      >
+    <section class="vendors" aria-labelledby="vendor-title">
+      <h3 id="vendor-title" class="sr-only">Filtrer par commerce</h3>
+      <div #track class="vendor-track" role="group" aria-label="Commerces présents dans les offres" (keydown)="onKeydown($event)">
+        <button type="button" class="vendor-chip" [class.is-selected]="!selectedSellerId()" [attr.aria-pressed]="!selectedSellerId()" (click)="vendorSelected.emit('')">
+          Tous les commerces
+        </button>
         @for (vendor of vendors(); track vendor.sellerId) {
           <button
             type="button"
-            class="vendor-logo"
-            appReveal
+            class="vendor-chip vendor-logo"
             [class.is-selected]="vendor.sellerId === selectedSellerId()"
             [attr.aria-pressed]="vendor.sellerId === selectedSellerId()"
             [attr.aria-label]="'Commerce : ' + vendor.name"
-            [attr.title]="vendor.name"
             (click)="select(vendor)"
           >
-            <span class="vendor-avatar">
-              @if (vendor.logoUrl) {
-                <img [src]="vendor.logoUrl" alt="" />
-              } @else {
-                <span aria-hidden="true">{{ initials(vendor.name) }}</span>
-              }
-            </span>
-            <span class="vendor-name" aria-hidden="true">{{ vendor.name }}</span>
+            @if (vendor.logoUrl && !failedLogos().has(vendor.sellerId)) {
+              <img [src]="vendor.logoUrl" alt="" (error)="markFailed(vendor.sellerId)" />
+            } @else {
+              <span class="initials" aria-hidden="true">{{ initials(vendor.name) }}</span>
+            }
+            <span>{{ vendor.name }}</span>
           </button>
-        } @empty {
-          <span class="vendor-empty">Les commerces s’afficheront avec les offres.</span>
         }
       </div>
     </section>
+  `,
+  styles: `
+    :host { display: block; }
+    .vendor-track { display: flex; gap: .5rem; overflow-x: auto; padding: .15rem .1rem .5rem; scrollbar-width: none; }
+    .vendor-track::-webkit-scrollbar { display: none; }
+    .vendor-chip {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: .5rem;
+      min-height: 2.5rem;
+      padding: .3rem .95rem;
+      border: 1.5px solid var(--cocoa);
+      border-radius: var(--radius-full);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-size: .86rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform .25s cubic-bezier(.2,.9,.3,1.4), box-shadow .25s, background .15s ease, color .15s ease;
+    }
+    .vendor-chip:has(.initials), .vendor-chip:has(img) { padding-left: .3rem; }
+    .vendor-chip:hover { transform: translate(-1px, -2px); box-shadow: 2px 3px 0 var(--cocoa); }
+    .vendor-chip.is-selected { background: var(--brand); color: var(--cream); }
+    .initials, .vendor-chip img { width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--cocoa); background: var(--butter); color: var(--ink); font-size: .7rem; font-weight: 700; object-fit: cover; }
+    .vendor-chip.is-selected .initials { background: rgb(255 255 255 / 18%); color: #fff; }
   `,
 })
 export class VendorCarouselComponent {
@@ -72,6 +76,12 @@ export class VendorCarouselComponent {
     }
     return [...seen.values()];
   });
+  protected readonly failedLogos = signal(new Set<string>());
+
+  protected markFailed(sellerId: string) {
+    this.failedLogos.update((ids) => new Set(ids).add(sellerId));
+  }
+
   private readonly track = viewChild<ElementRef<HTMLDivElement>>('track');
 
   protected initials(name: string) {
@@ -90,7 +100,7 @@ export class VendorCarouselComponent {
   }
 
   protected scroll(direction: number) {
-    this.track()?.nativeElement.scrollBy({ left: direction * 240, behavior: scrollBehavior() });
+    this.track()?.nativeElement.scrollBy({ left: direction * 240, behavior: 'smooth' });
   }
 
   private focusSibling(event: KeyboardEvent, step: number) {

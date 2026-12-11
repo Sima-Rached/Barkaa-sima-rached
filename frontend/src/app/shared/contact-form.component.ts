@@ -62,22 +62,22 @@ const SUBJECT_SUGGESTIONS = [
   `,
   styles: `
     :host { display: block; }
-    .contact-card { padding: clamp(1.25rem, 3vw, 2.25rem); border: 1px solid var(--line); border-radius: 1.1rem; background: var(--surface); box-shadow: var(--shadow); }
+    .contact-card { padding: clamp(1.25rem, 3vw, 2.25rem); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
     h2 { margin: 0; font-size: clamp(1.35rem, 2.4vw, 1.8rem); }
     .contact-lead { margin: .3rem 0 1.25rem; color: var(--muted); font-size: .88rem; }
     .contact-form { display: grid; gap: 1rem; }
     .contact-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     .contact-form label { display: grid; gap: .35rem; color: var(--ink-soft); font-size: .85rem; font-weight: 700; }
     .contact-label span { color: var(--discount-brick); }
-    .contact-form input, .contact-form textarea { width: 100%; min-height: 2.9rem; padding: .65rem .8rem; border: 1px solid #cfd3c8; border-radius: .6rem; background: #fffefb; color: var(--ink); font: inherit; font-weight: 400; }
+    .contact-form input, .contact-form textarea { width: 100%; min-height: 2.9rem; padding: .65rem .8rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; font-weight: 400; }
     .contact-form input:focus-visible, .contact-form textarea:focus-visible { outline: 2px solid var(--hero-green); outline-offset: 1px; }
     .contact-form [aria-invalid="true"] { border-color: var(--discount-brick); }
     .contact-form textarea { min-height: 9rem; resize: vertical; }
     .contact-field-error { min-height: 1rem; color: var(--discount-brick); font-size: .76rem; font-weight: 600; }
     .contact-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: -.4rem; }
-    .contact-chip { min-height: 2.2rem; padding: .3rem .8rem; border: 1px solid #c9d6c9; border-radius: 999px; background: var(--green-pale); color: var(--green-dark); font: inherit; font-size: .8rem; cursor: pointer; }
+    .contact-chip { min-height: 2.2rem; padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--green-pale); color: var(--green-dark); font: inherit; font-size: .8rem; cursor: pointer; }
     .contact-chip:hover, .contact-chip.is-active { border-color: var(--hero-green); background: var(--hero-green); color: white; }
-    .contact-submit, .contact-secondary { min-height: 3rem; justify-self: start; padding-inline: 1.4rem; border: 0; border-radius: .7rem; background: var(--hero-green); color: white; font: inherit; font-weight: 750; cursor: pointer; }
+    .contact-submit, .contact-secondary { min-height: 3rem; justify-self: start; padding-inline: 1.4rem; border: 0; border-radius: var(--radius-sm); background: var(--hero-green); color: white; font: inherit; font-weight: 750; cursor: pointer; }
     .contact-submit:hover, .contact-secondary:hover { background: var(--green-dark); }
     .contact-submit:disabled { opacity: .55; cursor: wait; }
     .contact-error { margin: 0; color: var(--discount-brick); font-size: .88rem; }

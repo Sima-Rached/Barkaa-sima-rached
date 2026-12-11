@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { pool } from '../db.js';
 import { authenticate, authorize } from '../middleware/auth.js';
 import type { AuthenticatedRequest } from '../types.js';
-import { createOrder, OrderConflictError } from '../services/orders.service.js';
+import { createOrder, createOrders, OrderConflictError } from '../services/orders.service.js';
 export { offerSupportsFulfillment } from '../services/orders.service.js';
 
 export const ordersRouter = Router();
@@ -53,6 +53,40 @@ ordersRouter.post(
         return;
       }
       console.error('Order creation failed:', error);
+      response.status(500).json({ error: 'Order creation failed' });
+    }
+  },
+);
+
+/** Panier multi-commerçants : une sous-commande par commerçant, enregistrées ensemble. */
+export const checkoutSchema = z.object({
+  orders: z.array(createOrderSchema).min(1).max(20),
+});
+
+ordersRouter.post(
+  '/checkout',
+  authenticate,
+  authorize('CUSTOMER'),
+  async (request: AuthenticatedRequest, response) => {
+    const parsed = checkoutSchema.safeParse(request.body);
+    if (!parsed.success) {
+      response.status(400).json({ error: 'Invalid order data', details: parsed.error.issues });
+      return;
+    }
+    if (!request.user) {
+      response.status(401).json({ error: 'Authentication required' });
+      return;
+    }
+
+    try {
+      const orders = await createOrders(pool, request.user.id, parsed.data.orders);
+      response.status(201).json({ orders });
+    } catch (error) {
+      if (error instanceof OrderConflictError) {
+        response.status(409).json({ error: error.message });
+        return;
+      }
+      console.error('Checkout failed:', error);
       response.status(500).json({ error: 'Order creation failed' });
     }
   },

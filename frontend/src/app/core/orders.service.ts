@@ -54,6 +54,13 @@ export class OrdersService {
       .pipe(map((order) => this.mapOrder(order)));
   }
 
+  /** Panier multi-commerçants : une commande par commerçant, enregistrées ensemble ou pas du tout. */
+  checkout(orders: CreateOrderRequest[]) {
+    return this.http
+      .post<{ orders: ApiOrder[] }>('/api/orders/checkout', { orders })
+      .pipe(map((result) => result.orders.map((order) => this.mapOrder(order))));
+  }
+
   private mapOrder(order: ApiOrder): Order {
     return {
       id: order.id,

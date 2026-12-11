@@ -1,146 +1,143 @@
-# Barkaa-sima-rached
+# Barkaa — marché anti-gaspillage de proximité
 
-## Phase 2 — Backend de base
+Barkaa est une application web qui permet aux commerçants (boulangeries, épiceries, restaurants) de vendre leurs invendus du jour avec **au moins 30 % de remise**. Les clients réservent en ligne, puis récupèrent leur commande en boutique ou se font livrer.
 
-L'API Express inclut:
+![Accueil](docs/design-accueil.png)
 
-- inscription et connexion JWT;
-- mots de passe bcrypt;
-- autorisation par rôles `CUSTOMER`, `SELLER`, `ADMIN`;
-- profils vendeurs et modération;
-- CRUD administrateur des catégories;
-- pagination des catégories;
-- migration PostgreSQL automatique au démarrage;
-- réponses HTTP cohérentes 400, 401, 403, 404, 409 et 500.
+| Couche | Technologie |
+|---|---|
+| Frontend | Angular 20 (composants standalone, Signals, formulaires réactifs), servi par Nginx |
+| API REST | Node.js 22, Express 5, TypeScript, Zod, JWT, documentée avec OpenAPI / Swagger UI |
+| Base de données | PostgreSQL 17 |
+| Conteneurs | Docker, Docker Compose |
 
-## Phase 3 — Offres et commandes
+---
 
-- offres publiques avec recherche, filtres, catégorie, ville et prix;
-- CRUD vendeur avec remise minimale de 30 %;
-- création de commande transactionnelle avec verrouillage des offres;
-- décrément atomique du stock;
-- prix unitaires figés dans les lignes de commande;
-- transitions séquentielles des statuts;
-- historique des changements de statut;
-- annulation client limitée aux commandes `PENDING`.
+## 🚀 Lancement
 
-### Routes Phase 3
+### Prérequis
 
-- `GET /api/offers`
-- `GET /api/offers/:id`
-- `POST /api/offers`
-- `PUT /api/offers/:id`
-- `DELETE /api/offers/:id`
-- `GET /api/orders/mine`
-- `POST /api/orders`
-- `PATCH /api/orders/:id/status`
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Docker Compose v2)
+- Ports libres : `4200`, `3000` et `5432`
 
-## Swagger
+### Commande unique
 
-- Interface: `http://localhost:3000/swagger`
-- Document OpenAPI: `http://localhost:3000/swagger.json`
-- Authentification: schéma Bearer JWT
-- Les statuts HTTP principaux sont décrits: 400, 401, 403, 404, 409, 201, 204 et 500
-
-## Phase 5 — Interface Angular
-
-- landing page Barkaa et navigation responsive;
-- marketplace alimenté par l'API avec recherche, catégorie, ville, prix maximum et pagination via l'URL;
-- page de détail d'offre et états de chargement, erreur et résultats vides;
-- connexion JWT, route `/account` protégée, interceptor Bearer et gestion centralisée des erreurs.
-- L’accueil présente les catégories, les vendeurs, les offres réelles de l’API, les filtres URL et un formulaire contact.
-- Les exemples visibles se chargent avec le seed de développement documenté en Phase 10; aucun catalogue fictif n’est injecté dans l’application.
-- `/register` crée un compte client; bcrypt stocke un hash du mot de passe. Le profil peut modifier nom/e-mail et changer le mot de passe après vérification de l’ancien.
-- Les messages du formulaire sont validés puis enregistrés dans PostgreSQL (`contact_messages`); aucun envoi d’e-mail automatique n’est configuré.
-
-Dans `frontend`, exécuter `npm run build` pour compiler le frontend et `npm test` pour lancer les tests Angular.
-
-## Phase 6 — Géolocalisation
-
-- La marketplace peut rechercher autour de la position après clic explicite; la permission est facultative.
-- Sans accès à la position, la recherche par ville reste disponible.
-- Le filtre Grand Tunis utilise une zone géographique approximative et les offres géolocalisées sont affichées sur une carte OpenStreetMap.
-- Les marqueurs sont arrondis à deux décimales et regroupés par zone; l’API limite la recherche par rayon à 100 km (25 km par défaut).
-
-## Phase 7 — Panier et commandes
-
-- panier Angular géré par Signals, quantités limitées au stock connu et offres d’un même vendeur;
-- checkout avec retrait ou livraison; l’adresse est obligatoire pour la livraison;
-- paiement explicitement simulé, sans collecte ni débit de données bancaires;
-- historique client depuis `GET /api/orders/mine`, avec lignes, totaux et statuts;
-- le backend revérifie le stock, le prix et les modes de réception au moment de créer la commande.
-
-## Phase 8 — Dashboards
-
-- `/account` affiche un tableau de bord différent selon le rôle connecté.
-- Les endpoints `/api/dashboard/customer`, `/api/dashboard/seller` et `/api/dashboard/admin` appliquent l’autorisation côté serveur et ne retournent que les données utiles au rôle.
-- Les vues présentent des statistiques issues de PostgreSQL, des graphiques, les états de chargement/erreur/vide et la modération des demandes vendeur pour l’administration.
-- L’espace vendeur requiert un profil approuvé; les commandes exposées au vendeur n’incluent pas l’adresse de livraison du client.
-
-## Phase 9 — Tests
-
-- Dans `backend`, `npm test` lance les tests unitaires avec un client PostgreSQL simulé.
-- L’intégration réelle utilise `TEST_DATABASE_URL` vers une base dédiée dont le nom contient un segment `test`, puis lance `npm run test:integration`. Le test crée et supprime un schéma isolé.
-- Dans `frontend`, `npm run test:ci` lance les tests unitaires et composants en mode headless; définir `CHROME_BIN` vers Edge/Chrome installé si nécessaire.
-- `npm run test:e2e` lance le parcours navigateur marketplace → panier → checkout → historique; les appels API sont simulés pour ce test. Définir `CHROME_BIN` ou `PLAYWRIGHT_EXECUTABLE_PATH` vers Edge/Chrome installé, ou installer Chromium avec `npx playwright install chromium`.
-
-## Phase 10 — Exécution Docker
-
-### Préparer et démarrer
-
-1. Installer Docker Desktop et vérifier que Docker Compose v2 est disponible.
-2. Copier `.env.example` vers `.env`, définir `POSTGRES_PASSWORD` et générer un secret JWT d’au moins 32 caractères, par exemple :
-
-   ```powershell
-   node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
-   ```
-
-3. Démarrer les services depuis la racine du dépôt :
-
-   ```powershell
-   docker compose up --build -d
-   docker compose ps
-   ```
-
-   PostgreSQL est contrôlé par `pg_isready`; l’API attend sa disponibilité, exécute les migrations idempotentes, puis le frontend attend le healthcheck de l’API.
-
-### Adresses et configuration
-
-- Frontend/Nginx : `http://localhost:8080` (SPA fallback et proxy `/api/` vers l’API).
-- API : `http://localhost:3000/api/health`; Swagger : `http://localhost:3000/swagger`.
-- Ports configurables dans `.env` : `POSTGRES_PORT` (5432), `API_PORT` (3000), `FRONTEND_PORT` (8080).
-- `JWT_SECRET` est obligatoire en production et doit contenir au moins 32 caractères. `JWT_EXPIRES_IN` vaut `1h` par défaut.
-- Le volume Docker `postgres_data` conserve les données lors de `docker compose down`. Ne pas utiliser `docker compose down -v` sauf si la suppression des données est voulue.
-
-### Données de démonstration (développement uniquement)
-
-Le seed est opt-in, idempotent et destiné à une base de développement. Après le démarrage de l’API, dans PowerShell :
-
-```powershell
-$env:SEED_PASSWORD = Read-Host "Mot de passe des comptes de démonstration (12 à 72 caractères)"
-docker compose run --rm -e NODE_ENV=development -e ALLOW_DEMO_SEED=true -e SEED_PASSWORD api npm run seed
-Remove-Item Env:SEED_PASSWORD
+```bash
+docker compose up --build
 ```
 
-Le même mot de passe est appliqué aux comptes de démonstration `admin@barkaa.local`, `customer@barkaa.local`, `taxipizza@barkaa.local`, `nuveole@barkaa.local`, `takacim@barkaa.local` et `monoprix@barkaa.local`. Le seed réinitialise les quantités et dates des offres de démonstration à chaque exécution. Les remises respectent le minimum métier de 30 %; la box dessert est donc à 20 → 14 TND. Ne pas exécuter ce seed sur une base de production.
+Aucun fichier `.env` n'est nécessaire : `docker-compose.yml` fournit des valeurs de développement. Pour les modifier, copier `.env.example` vers `.env`.
 
-Le backend est construit en plusieurs étapes; l’image d’exécution n’inclut que les dépendances de production et tourne sous l’utilisateur `node`. Nginx sert les fichiers Angular et transmet `/api/` au service Compose `api`.
+Ordre de démarrage : PostgreSQL (healthcheck) → API (migrations automatiques) → `seed` (données de démo, puis le conteneur s'arrête) → frontend.
 
-Le [rapport de livraison](./docs/PHASE10_RELEASE_REPORT.md) et la [présentation du projet](./docs/PHASE10_PRESENTATION.md) sont disponibles; le parcours E2E régénère une capture avec API simulée.
+### URL d'accès
 
-### Variables requises
+| Service | URL |
+|---|---|
+| Application Angular | http://localhost:4200 |
+| Swagger UI | http://localhost:3000/swagger |
+| Document OpenAPI (JSON) | http://localhost:3000/swagger.json |
+| Santé de l'API | http://localhost:3000/api/health |
 
-Copier `.env.example` vers `.env`, puis fournir au minimum un `JWT_SECRET` robuste.
+### Comptes de démonstration
 
-### Routes principales
+Mot de passe : la valeur de `SEED_PASSWORD` dans `.env` (par défaut `Barkaa2026!demo` si la variable n'est pas définie).
 
-- `POST /api/auth/register`
-- `POST /api/auth/login`
-- `GET /api/auth/me`
-- `GET /api/categories`
-- `POST /api/categories`
-- `PUT /api/categories/:id`
-- `DELETE /api/categories/:id`
-- `POST /api/sellers/request`
-- `PATCH /api/sellers/:id/status`
+| Rôle | E-mail | Ce qu'on peut tester |
+|---|---|---|
+| Client | `customer@barkaa.local` | panier multi-commerçants, commande, historique |
+| Vendeur | `takacim@barkaa.local` | sa boutique et sa position (`/seller/shop`), CRUD de ses offres (`/seller/offers`) |
+| Administrateur | `admin@barkaa.local` | espace admin (`/admin`) : validation des commerçants (`/admin/sellers`), catégories (`/admin/categories`) |
 
+Se connecter en administrateur : **Connexion** → `admin@barkaa.local` + le mot de passe ci-dessus. La connexion ouvre directement `/admin` ; le menu du compte donne accès aux onglets d'administration.
+
+Parcours vendeur : **Devenir vendeur partenaire** (`/devenir-vendeur`) crée un compte vendeur et sa boutique (avec sa position sur la carte). La boutique reste « En attente » jusqu'à sa validation dans `/admin/sellers` ; le vendeur suit son statut dans `/seller/shop` et peut publier ses offres une fois validé.
+
+Photos des offres : `frontend/public/images/offers/` (Wikimedia Commons, auteurs et licences dans `CREDITS.md` et sur la page Mentions légales).
+
+Arrêt : `docker compose down`. Pour supprimer aussi les données : `docker compose down -v`.
+
+---
+
+## 📘 API REST et Swagger UI
+
+![Swagger UI](docs/swagger.png)
+
+Chaque endpoint est documenté : description, paramètres, corps de requête, codes de réponse et sécurité Bearer JWT.
+
+**Entités avec CRUD complet** (consommées par Angular via `HttpClient`) :
+
+| Entité | GET | POST | PUT | DELETE | Écran Angular |
+|---|---|---|---|---|---|
+| Offres | `/api/offers`, `/api/offers/{id}`, `/api/offers/mine` | `/api/offers` | `/api/offers/{id}` | `/api/offers/{id}` | `/seller/offers`, `/seller/offers/new`, `/seller/offers/:id/edit` |
+| Catégories | `/api/categories` | `/api/categories` | `/api/categories/{id}` | `/api/categories/{id}` | `/admin/categories` |
+
+Autres ressources : authentification (`/api/auth/*`), vendeurs (`/api/sellers/*`), commandes (`/api/orders/*`), tableaux de bord par rôle (`/api/dashboard/*`) et contact (`/api/contact`).
+
+---
+
+## 🅰️ Principes Angular mis en œuvre
+
+| Principe | Où le trouver |
+|---|---|
+| Composants réutilisables, `input()` / `output()` | `shared/landing-hero` (`offerCount`, `featured` → `searchSubmitted`), `shared/filter-bar` (`filtersChange`), `shared/category-carousel` (`categorySelected`), `shared/vendor-carousel` (`vendorSelected`), `shared/landing-offer-card` |
+| Directives structurelles | `@if`, `@for`, `@switch` dans tous les templates |
+| **Pipes personnalisés** | `shared/pipes/discount.pipe.ts` (`offer \| discount` → % de remise), `shared/pipes/time-left.pipe.ts` (`date \| timeLeft` → « Encore 3 h ») |
+| Services et injection de dépendances | `core/*.service.ts` (`inject()`) : catalogue, panier, commandes, authentification, offres vendeur, catégories admin |
+| Routage et paramètres de route | `app.routes.ts` : `/offers/:id`, `/seller/offers/:id/edit`, routes enfants, query params pour les filtres |
+| **Formulaires réactifs et validateurs personnalisés** | `core/validators.ts` : `matchFieldsValidator` (inscription), `minDiscountValidator(30)`, `dateOrderValidator`, `futureDateValidator`, `atLeastOneCheckedValidator` (formulaire d'offre) |
+| HttpClient (CRUD complet) | `core/seller-offers.service.ts`, `core/category-admin.service.ts` |
+| Gestion d'état avec Signals | `CartService` (panier), `SellerOffersService` / `CategoryAdminService` (`signal`, `computed`, `asReadonly`), `AuthService` |
+| Tests unitaires | services (`seller-offers`, `cart`, `catalog`, `orders`, `auth`…), composants (`checkout`, `landing`, `contact`, `faq`), pipes et validateurs |
+| **Bonus : guards** | `core/auth.guard.ts` : `authGuard`, `customerGuard`, `roleGuard('SELLER', 'ADMIN')` |
+| **Bonus : interceptor** | `core/api.interceptor.ts` : ajout du token Bearer et gestion centralisée des erreurs (`ApiErrorService`) |
+
+---
+
+## 🧪 Tests
+
+```bash
+# Frontend (54 tests) — définir CHROME_BIN vers Chrome ou Edge si nécessaire
+cd frontend && npm ci && npm run test:ci
+
+# Backend (tests unitaires avec client PostgreSQL simulé)
+cd backend && npm ci && npm test
+
+# Parcours E2E Playwright (API simulée)
+cd frontend && npm run test:e2e
+```
+
+## 💻 Développement sans Docker
+
+```bash
+cd backend && npm ci && npm run dev     # API sur :3000 (PostgreSQL requis, variables PG*)
+cd frontend && npm ci && npm start      # Angular sur :4200, proxy /api → :3000
+```
+
+---
+
+## 📁 Structure du dépôt
+
+```
+├── README.md
+├── docker-compose.yml        # db + api + seed + frontend
+├── .env.example
+├── frontend/                 # Angular + Dockerfile multi-étapes (Node → Nginx) + nginx.conf
+├── backend/                  # API Express + Dockerfile multi-étapes + migrations SQL
+├── docs/                     # captures d'écran
+├── rapport/                  # rapport du projet
+└── presentation/             # support de soutenance
+```
+
+## 🌿 Organisation Git
+
+- Une branche par fonctionnalité (`feature/crud-offres`, `feature/design-moderne`…), intégrée par Pull Request.
+- Suivi des tâches sur le Kanban GitHub Projects « Suivi du projet - Barkaa » : 📌 Backlog, 📝 À faire, 🔄 En cours, 👀 En revue, ✅ Terminé.
+
+## 📚 Sources externes
+
+- [Angular](https://angular.dev), [Express](https://expressjs.com), [PostgreSQL](https://www.postgresql.org), [Zod](https://zod.dev)
+- [swagger-ui-express](https://github.com/scottie1984/swagger-ui-express) pour Swagger UI
+- [Leaflet](https://leafletjs.com) et les tuiles [OpenStreetMap](https://www.openstreetmap.org/copyright) (© contributeurs OpenStreetMap) pour la carte
+- Police [Inter](https://rsms.me/inter/) (Google Fonts, licence SIL OFL)
+- Illustrations de `frontend/public/images/landing/` : *[à compléter : origine des illustrations]*

@@ -1,81 +1,144 @@
-<header class="site-header site-header--landing">
-  <div class="site-header__inner">
-    <button
-      class="menu-toggle"
-      type="button"
-      aria-label="Ouvrir le menu"
-      [attr.aria-expanded]="menuOpen()"
-      aria-controls="primary-navigation"
-      (click)="toggleMenu()"
-    >
-      <span></span><span></span><span></span>
-    </button>
-    <a class="brand" routerLink="/" aria-label="Barkaa, accueil">
-      <span class="brand__mark" aria-hidden="true">B</span>
-      <span class="brand__name">Barkaa</span>
-      <!-- Logo provisoire en texte : remplacer .brand__wordmark par <img src="..."> quand le vrai logo est prêt. -->
-      <span class="brand__wordmark" lang="ar" aria-hidden="true">بركاء</span>
-    </a>
-    <a class="header-categories" routerLink="/" fragment="categories" (click)="closeMenu()">Catégories</a>
-    <form class="header-search" role="search" (submit)="search($event)">
-      <button type="submit" aria-label="Rechercher">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
-      </button>
-      <label class="sr-only" for="header-search-input">Rechercher une offre</label>
-      <input id="header-search-input" name="search" autocomplete="off" placeholder="Rechercher une offre" />
-    </form>
-
-    <nav class="main-nav" aria-label="Navigation principale">
-      <a routerLink="/marketplace" routerLinkActive="is-active">Marketplace</a>
-      <a class="main-nav__cart" routerLink="/cart" routerLinkActive="is-active">Panier <span class="cart-count">({{ cart.count() }})</span></a>
-    </nav>
-
-    <div class="account-menu">
-      <button
-        class="account-link"
-        type="button"
-        aria-label="Mon compte"
-        aria-haspopup="menu"
-        [attr.aria-expanded]="accountOpen()"
-        aria-controls="account-dropdown"
-        (click)="toggleAccount()"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="9" r="3.1"></circle><path d="M5.5 19c.9-3 3.1-4.5 6.5-4.5s5.6 1.5 6.5 4.5"></path></svg>
-      </button>
-      @if (accountOpen()) {
-        <div id="account-dropdown" class="dropdown" role="menu" aria-label="Compte">
-          @if (auth.isAuthenticated()) {
-            <a role="menuitem" routerLink="/account" (click)="closeAccount()">Mon compte</a>
-            @if (auth.user()?.role === 'CUSTOMER') {
-              <a role="menuitem" routerLink="/orders" (click)="closeAccount()">Mes commandes</a>
-            }
-            <button role="menuitem" type="button" (click)="closeAccount(); auth.logout()">Déconnexion</button>
-          } @else {
-            <a role="menuitem" routerLink="/login" (click)="closeAccount()">Connexion</a>
-            <a role="menuitem" routerLink="/register" (click)="closeAccount()">Créer un compte</a>
-          }
-        </div>
-      }
-    </div>
-
-    @if (menuOpen()) {
-      <nav id="primary-navigation" class="menu-panel" aria-label="Menu">
-        <a class="menu-panel__mobile-only" routerLink="/marketplace" (click)="closeMenu()">Marketplace</a>
-        <a class="menu-panel__mobile-only" routerLink="/cart" (click)="closeMenu()">Panier ({{ cart.count() }})</a>
-        <a routerLink="/" fragment="categories" (click)="closeMenu()">Catégories</a>
-        <a routerLink="/comment-ca-marche" (click)="closeMenu()">Comment ça marche</a>
-        <a routerLink="/notre-histoire" (click)="closeMenu()">Notre histoire</a>
-        <a routerLink="/impact-anti-gaspillage" (click)="closeMenu()">Impact anti-gaspillage</a>
-        <a routerLink="/faq" (click)="closeMenu()">FAQ</a>
-        <a routerLink="/contact" (click)="closeMenu()">Contact</a>
-        <a class="menu-panel__cta" routerLink="/register" (click)="closeMenu()">Devenir vendeur partenaire</a>
-      </nav>
+<div class="ticker" role="region" aria-label="Annonces">
+  <div class="ticker__track">
+    @for (copy of [0, 1]; track copy) {
+      <ul class="ticker__list" [attr.aria-hidden]="copy === 1 ? 'true' : null">
+        @for (message of announcements; track message) {
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z" /><path d="M5 19 13 11" /></svg>
+            {{ message }}
+          </li>
+        }
+      </ul>
     }
   </div>
+</div>
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a routerLink="/marketplace" routerLinkActive="is-active">Le marché</a>
+      <a routerLink="/categories" routerLinkActive="is-active">Catégories</a>
+      <a routerLink="/comment-ca-marche" routerLinkActive="is-active">Comment ça marche</a>
+      <a routerLink="/faq" routerLinkActive="is-active">FAQ</a>
+    </nav>
+
+    <a class="brand" routerLink="/" aria-label="Barkaa, accueil">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z" /><path d="M5 19 13 11" /></svg>
+      </span>
+      <span class="brand__name">Barkaa</span>
+    </a>
+
+    <div class="header-actions">
+      <form class="header-search" role="search" (submit)="search($event)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <label class="sr-only" for="header-search-input">Rechercher une offre</label>
+        <input id="header-search-input" name="search" autocomplete="off" placeholder="Rechercher pain, fruits, pâtisserie…" />
+      </form>
+
+      <button class="cart-link" type="button" aria-label="Panier" aria-haspopup="dialog" [attr.aria-expanded]="cartOpen()" (click)="openCart()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"></path><circle cx="10" cy="20.5" r="1.2"></circle><circle cx="17" cy="20.5" r="1.2"></circle></svg>
+        <span class="cart-link__label">Panier</span>
+        @for (count of [cart.count()]; track count) {
+          <span class="cart-count" [class.is-empty]="count === 0"><span class="sr-only"> (</span>{{ count }}<span class="sr-only">)</span></span>
+        }
+      </button>
+
+      <div class="account-menu">
+        @if (auth.isAuthenticated()) {
+          <button
+            class="account-button"
+            type="button"
+            aria-label="Mon compte"
+            aria-haspopup="menu"
+            [attr.aria-expanded]="accountOpen()"
+            aria-controls="account-dropdown"
+            (click)="toggleAccount()"
+          >
+            <span class="avatar" aria-hidden="true">{{ auth.user()?.firstName?.charAt(0) ?? '?' }}</span>
+            <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+          </button>
+        } @else {
+          <a class="button button--sm header-login" routerLink="/login">Connexion</a>
+          <button
+            class="account-button account-button--icon"
+            type="button"
+            aria-label="Mon compte"
+            aria-haspopup="menu"
+            [attr.aria-expanded]="accountOpen()"
+            aria-controls="account-dropdown"
+            (click)="toggleAccount()"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.2-4 4.1-6 8-6s6.8 2 8 6"></path></svg>
+          </button>
+        }
+        @if (accountOpen()) {
+          <div id="account-dropdown" class="dropdown" role="menu" aria-label="Compte">
+            @if (auth.user(); as user) {
+              <div class="dropdown__head">
+                <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+                <small>{{ user.email }}</small>
+              </div>
+              <a role="menuitem" routerLink="/account" (click)="closeAccount()">Mon espace</a>
+              @if (user.role === 'CUSTOMER') {
+                <a role="menuitem" routerLink="/orders" (click)="closeAccount()">Mes commandes</a>
+              }
+              @if (user.role === 'SELLER') {
+                <a role="menuitem" routerLink="/seller/shop" (click)="closeAccount()">Ma boutique</a>
+                <a role="menuitem" routerLink="/seller/offers" (click)="closeAccount()">Gérer mes offres</a>
+              }
+              @if (user.role === 'ADMIN') {
+                <a role="menuitem" routerLink="/admin" (click)="closeAccount()">Administration</a>
+                <a role="menuitem" routerLink="/admin/sellers" (click)="closeAccount()">Commerçants</a>
+                <a role="menuitem" routerLink="/admin/categories" (click)="closeAccount()">Catégories</a>
+                <a role="menuitem" routerLink="/seller/offers" (click)="closeAccount()">Toutes les offres</a>
+              }
+              <button role="menuitem" type="button" class="dropdown__logout" (click)="closeAccount(); auth.logout()">Déconnexion</button>
+            } @else if (auth.isAuthenticated()) {
+              <a role="menuitem" routerLink="/account" (click)="closeAccount()">Mon espace</a>
+              <button role="menuitem" type="button" class="dropdown__logout" (click)="closeAccount(); auth.logout()">Déconnexion</button>
+            } @else {
+              <a role="menuitem" routerLink="/login" (click)="closeAccount()">Connexion</a>
+              <a role="menuitem" routerLink="/register" (click)="closeAccount()">Créer un compte</a>
+              <a role="menuitem" routerLink="/devenir-vendeur" (click)="closeAccount()">Devenir vendeur</a>
+            }
+          </div>
+        }
+      </div>
+
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-label="Ouvrir le menu"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="primary-navigation"
+        (click)="toggleMenu()"
+      >
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  @if (menuOpen()) {
+    <nav id="primary-navigation" class="menu-panel" aria-label="Menu">
+      <form class="menu-panel__search" role="search" (submit)="search($event)">
+        <label class="sr-only" for="mobile-search-input">Rechercher une offre</label>
+        <input id="mobile-search-input" name="search" autocomplete="off" placeholder="Rechercher une offre" />
+      </form>
+      <a routerLink="/marketplace" (click)="closeMenu()">Le marché</a>
+      <a routerLink="/categories" (click)="closeMenu()">Catégories</a>
+      <a routerLink="/comment-ca-marche" (click)="closeMenu()">Comment ça marche</a>
+      <a routerLink="/impact-anti-gaspillage" (click)="closeMenu()">Impact anti-gaspillage</a>
+      <a routerLink="/faq" (click)="closeMenu()">FAQ</a>
+      <a routerLink="/contact" (click)="closeMenu()">Contact</a>
+      <a class="button button--primary" routerLink="/devenir-vendeur" (click)="closeMenu()">Devenir vendeur partenaire</a>
+    </nav>
+  }
 </header>
 
 @if (apiErrors.message(); as message) {
   <div class="global-error" role="alert">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5v.01"></path></svg>
     <span>{{ message }}</span>
     <button type="button" (click)="apiErrors.clear()" aria-label="Fermer le message">×</button>
   </div>
@@ -85,18 +148,22 @@
   <router-outlet />
 </main>
 
+<app-cart-drawer [open]="cartOpen()" (closed)="cartOpen.set(false)" />
+
 <footer class="site-footer">
   <div class="site-footer__main">
     <section class="footer-brand" aria-label="Barkaa">
       <a class="brand brand--footer" routerLink="/" aria-label="Barkaa, accueil">
-        <span class="brand__mark" aria-hidden="true">B</span>
-        <span>Barkaa</span>
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z" /><path d="M5 19 13 11" /></svg>
+        </span>
+        <span class="brand__name">Barkaa</span>
       </a>
-      <p class="footer-mission">Les invendus frais de votre quartier, à prix réduit.</p>
-      <a class="footer-seller" routerLink="/register">Devenir vendeur partenaire</a>
+      <p class="footer-mission">Les invendus frais de votre quartier, à prix réduit. Moins de gaspillage, plus d’économies.</p>
+      <a class="button button--primary button--sm" routerLink="/devenir-vendeur">Devenir vendeur partenaire</a>
     </section>
 
-    <nav class="footer-column footer-column--about" aria-labelledby="footer-about-title">
+    <nav class="footer-column" aria-labelledby="footer-about-title">
       <h2 id="footer-about-title">À propos</h2>
       <ul>
         <li><a routerLink="/notre-histoire">Notre histoire</a></li>
@@ -105,37 +172,29 @@
       </ul>
     </nav>
 
-    <nav class="footer-column footer-column--help" aria-labelledby="footer-help-title">
+    <nav class="footer-column" aria-labelledby="footer-help-title">
       <h2 id="footer-help-title">Aide</h2>
       <ul>
         <li><a routerLink="/faq">FAQ</a></li>
         <li><a routerLink="/contact">Contact</a></li>
         <li><a routerLink="/conditions">Conditions d’utilisation</a></li>
-        <li><a routerLink="/confidentialite">Politique de confidentialité</a></li>
+        <li><a routerLink="/confidentialite">Confidentialité</a></li>
         <li><a routerLink="/mentions-legales">Mentions légales</a></li>
       </ul>
     </nav>
 
-    <section class="footer-contact" aria-labelledby="footer-contact-title">
-      <h2 id="footer-contact-title">Contact</h2>
-      <address>
-        <p class="footer-contact__line">Grand Tunis</p>
-        <p class="footer-contact__line">[téléphone à définir]</p>
-        <p class="footer-contact__line">[email à définir]</p>
-      </address>
-      <ul class="footer-social" aria-label="Réseaux sociaux">
-        <li><a href="#" aria-label="Barkaa sur Facebook">Facebook</a></li>
-        <li><a href="#" aria-label="Barkaa sur Instagram">Instagram</a></li>
-        <li><a href="#" aria-label="Barkaa sur TikTok">TikTok</a></li>
+    <nav class="footer-column" aria-labelledby="footer-market-title">
+      <h2 id="footer-market-title">Le marché</h2>
+      <ul>
+        <li><a routerLink="/marketplace">Toutes les offres</a></li>
+        <li><a routerLink="/categories">Catégories</a></li>
+        <li><a routerLink="/register">Créer un compte</a></li>
       </ul>
-    </section>
+    </nav>
   </div>
 
   <div class="site-footer__bottom">
-    <span class="footer-copyright">© 2026 Barkaa</span>
-    <div class="footer-language" role="group" aria-label="Choix de la langue">
-      <button type="button" class="footer-language__option is-active" lang="fr" aria-pressed="true">FR</button>
-      <button type="button" class="footer-language__option" lang="ar" aria-pressed="false" disabled title="Version arabe bientôt disponible">AR</button>
-    </div>
+    <span>© 2026 Barkaa · Grand Tunis</span>
+    <span>Fait avec Angular, Express et PostgreSQL</span>
   </div>
 </footer>

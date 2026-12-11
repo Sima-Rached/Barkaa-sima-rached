@@ -58,15 +58,17 @@ const demoCategories = [
 ] as const;
 
 const demoSellers = [
-  { email: 'taxipizza@barkaa.local', shopName: 'Taxi Pizza', address: 'Centre-ville', city: 'Tunis' },
-  { email: 'nuveole@barkaa.local', shopName: 'Nuveole', address: 'Avenue Habib Bourguiba', city: 'Tunis' },
-  { email: 'takacim@barkaa.local', shopName: 'Takacim', address: 'La Marsa', city: 'La Marsa' },
-  { email: 'monoprix@barkaa.local', shopName: 'Monoprix', address: 'Les Berges du Lac', city: 'Tunis' },
+  // Coordonnées approximatives du quartier indiqué (carte et recherche « Autour de moi »).
+  { email: 'taxipizza@barkaa.local', shopName: 'Taxi Pizza', address: 'Centre-ville', city: 'Tunis', latitude: 36.7995, longitude: 10.1797 },
+  { email: 'nuveole@barkaa.local', shopName: 'Nuveole', address: 'Avenue Habib Bourguiba', city: 'Tunis', latitude: 36.8003, longitude: 10.186 },
+  { email: 'takacim@barkaa.local', shopName: 'Takacim', address: 'La Marsa', city: 'La Marsa', latitude: 36.8781, longitude: 10.3247 },
+  { email: 'monoprix@barkaa.local', shopName: 'Monoprix', address: 'Les Berges du Lac', city: 'Tunis', latitude: 36.838, longitude: 10.238 },
 ] as const;
 
 const demoOffers = [
   {
     id: '20000000-0000-4000-8000-000000000001',
+    image: '/images/offers/vegetables.jpg',
     categorySlug: 'fruits-legumes',
     sellerEmail: 'taxipizza@barkaa.local',
     title: 'Vegetable Mix',
@@ -78,6 +80,7 @@ const demoOffers = [
   },
   {
     id: '20000000-0000-4000-8000-000000000002',
+    image: '/images/offers/dessert-box.jpg',
     categorySlug: 'douceurs',
     sellerEmail: 'takacim@barkaa.local',
     title: 'Mystery Dessert box',
@@ -89,6 +92,7 @@ const demoOffers = [
   },
   {
     id: '20000000-0000-4000-8000-000000000003',
+    image: '/images/offers/pizza.jpg',
     categorySlug: 'pizza',
     sellerEmail: 'taxipizza@barkaa.local',
     title: 'L Pizza 4 Saisons',
@@ -100,6 +104,7 @@ const demoOffers = [
   },
   {
     id: '20000000-0000-4000-8000-000000000004',
+    image: '/images/offers/orange-juice.jpg',
     categorySlug: 'boissons',
     sellerEmail: 'nuveole@barkaa.local',
     title: 'Jus Orange Frais',
@@ -111,6 +116,7 @@ const demoOffers = [
   },
   {
     id: '20000000-0000-4000-8000-000000000005',
+    image: '/images/offers/cheesecake.jpg',
     categorySlug: 'douceurs',
     sellerEmail: 'takacim@barkaa.local',
     title: 'Cheesecake Fraise',
@@ -122,6 +128,7 @@ const demoOffers = [
   },
   {
     id: '20000000-0000-4000-8000-000000000006',
+    image: '/images/offers/shrimp.jpg',
     categorySlug: 'fruits-de-mer',
     sellerEmail: 'monoprix@barkaa.local',
     title: 'Crevettes',
@@ -182,15 +189,17 @@ async function seedDemoData() {
         throw new Error(`Seed did not return the user ID for ${seller.email}`);
       }
       const result = await client.query(
-        `INSERT INTO sellers (user_id, shop_name, address, city, status)
-         VALUES ($1, $2, $3, $4, 'APPROVED')
+        `INSERT INTO sellers (user_id, shop_name, address, city, latitude, longitude, status)
+         VALUES ($1, $2, $3, $4, $5, $6, 'APPROVED')
          ON CONFLICT (user_id) DO UPDATE SET
            shop_name = EXCLUDED.shop_name,
            address = EXCLUDED.address,
            city = EXCLUDED.city,
+           latitude = EXCLUDED.latitude,
+           longitude = EXCLUDED.longitude,
            status = EXCLUDED.status
          RETURNING id`,
-        [userId, seller.shopName, seller.address, seller.city],
+        [userId, seller.shopName, seller.address, seller.city, seller.latitude, seller.longitude],
       );
       const sellerId = result.rows[0]?.['id'];
       if (typeof sellerId !== 'string') {
@@ -236,6 +245,12 @@ async function seedDemoData() {
           offer.quantity,
           offer.expiresInHours,
         ],
+      );
+      // Photo de démonstration (servie par le frontend, voir public/images/offers/CREDITS.md).
+      await client.query('DELETE FROM offer_images WHERE offer_id = $1', [offer.id]);
+      await client.query(
+        `INSERT INTO offer_images (offer_id, url, alt_text, sort_order) VALUES ($1, $2, $3, 0)`,
+        [offer.id, offer.image, offer.title],
       );
     }
 

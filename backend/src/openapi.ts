@@ -298,6 +298,7 @@ export const openApiDocument = {
           '401': { description: 'Authentification requise' },
           '403': { description: 'Rôle insuffisant' },
           '404': { description: 'Catégorie introuvable' },
+          '409': { description: 'Catégorie utilisée par des offres' },
         },
       },
     },
@@ -329,6 +330,64 @@ export const openApiDocument = {
           '201': { description: 'Demande créée' },
           '400': { description: 'Données invalides' },
           '401': { description: 'Authentification requise' },
+        },
+      },
+    },
+    '/sellers': {
+      get: {
+        tags: ['Sellers'],
+        summary: 'Lister les commerçants (administrateur)',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: 'status', in: 'query', required: false, schema: { type: 'string', enum: ['PENDING', 'APPROVED', 'SUSPENDED'] } },
+        ],
+        responses: {
+          '200': { description: 'Commerçants avec leur titulaire et leur nombre d’offres' },
+          '400': { description: 'Statut invalide' },
+          '401': { description: 'Authentification requise' },
+          '403': { description: 'Réservé aux administrateurs' },
+        },
+      },
+    },
+    '/sellers/me': {
+      get: {
+        tags: ['Sellers'],
+        summary: 'Lire le profil de sa boutique',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': { description: 'Profil vendeur, avec sa position' },
+          '401': { description: 'Authentification requise' },
+          '404': { description: 'Aucun profil vendeur' },
+        },
+      },
+    },
+    '/sellers/me/location': {
+      patch: {
+        tags: ['Sellers'],
+        summary: 'Mettre à jour la position de sa boutique (sans repasser en attente de validation)',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['latitude', 'longitude'],
+                properties: {
+                  latitude: { type: 'number', minimum: -90, maximum: 90 },
+                  longitude: { type: 'number', minimum: -180, maximum: 180 },
+                  address: { type: 'string', maxLength: 500 },
+                  city: { type: 'string', maxLength: 100 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': { description: 'Profil vendeur mis à jour' },
+          '400': { description: 'Coordonnées invalides' },
+          '401': { description: 'Authentification requise' },
+          '404': { description: 'Aucun profil vendeur' },
         },
       },
     },
@@ -422,6 +481,20 @@ export const openApiDocument = {
         },
       },
     },
+    '/offers/mine': {
+      get: {
+        tags: ['Offers'],
+        summary: 'Lister les offres du vendeur connecté',
+        description:
+          'Retourne toutes les offres du vendeur authentifié (actives, inactives ou expirées), triées de la plus récente à la plus ancienne. Un administrateur reçoit toutes les offres.',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': { description: 'Liste des offres du vendeur ({ items: Offer[] })' },
+          '401': { description: 'Authentification requise' },
+          '403': { description: 'Rôle insuffisant (SELLER ou ADMIN requis)' },
+        },
+      },
+    },
     '/offers/{id}': {
       get: {
         tags: ['Offers'],
@@ -459,6 +532,7 @@ export const openApiDocument = {
           '401': { description: 'Authentification requise' },
           '403': { description: 'Rôle insuffisant' },
           '404': { description: 'Offre introuvable ou accès refusé' },
+          '409': { description: 'Offre déjà commandée : la passer en INACTIVE plutôt que la supprimer' },
         },
       },
     },
@@ -525,6 +599,40 @@ export const openApiDocument = {
           '401': { description: 'Authentification requise' },
           '403': { description: 'Rôle insuffisant' },
           '409': { description: 'Stock insuffisant ou offre indisponible' },
+          '500': { description: 'Erreur serveur' },
+        },
+      },
+    },
+    '/orders/checkout': {
+      post: {
+        tags: ['Orders'],
+        summary: 'Valider un panier multi-commerçants (une commande par commerçant, en une transaction)',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['orders'],
+                properties: {
+                  orders: {
+                    type: 'array',
+                    minItems: 1,
+                    maxItems: 20,
+                    items: { $ref: '#/components/schemas/OrderRequest' },
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '201': { description: 'Commandes créées : { orders: [...] }' },
+          '400': { description: 'Données invalides' },
+          '401': { description: 'Authentification requise' },
+          '403': { description: 'Rôle insuffisant' },
+          '409': { description: 'Stock insuffisant ou offre indisponible : aucune commande n’est créée' },
           '500': { description: 'Erreur serveur' },
         },
       },

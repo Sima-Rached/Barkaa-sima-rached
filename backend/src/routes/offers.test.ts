@@ -17,9 +17,9 @@ test('minimum discount accepts values from 0 to 100 and rejects invalid values',
   assert.deepEqual(parseMinimumDiscount('abc'), { value: null, error: 'Invalid minimum discount' });
 });
 
-test('geographic search defaults to a 25 km radius', () => {
+test('geographic search defaults to a 5 km radius', () => {
   assert.deepEqual(parseGeoFilters('36.8', '10.18', undefined), {
-    filters: { latitude: 36.8, longitude: 10.18, radiusKm: 25 },
+    filters: { latitude: 36.8, longitude: 10.18, radiusKm: 5 },
     error: null,
   });
 });

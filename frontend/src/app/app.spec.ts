@@ -22,7 +22,22 @@ describe('App', () => {
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.brand')?.textContent).toContain('Barkaa');
-    expect(compiled.querySelector('a[href="/cart"]')?.textContent).toContain('Panier (0)');
+    const cartButton = compiled.querySelector<HTMLButtonElement>('button.cart-link');
+    expect(cartButton?.textContent?.replace(/\s+/g, ' ')).toContain('Panier (0)');
     expect(compiled.querySelector('router-outlet')).toBeTruthy();
+  });
+
+  it('opens the cart drawer from the header cart button', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const drawer = compiled.querySelector('app-cart-drawer [role="dialog"]');
+    expect(drawer?.hasAttribute('inert')).toBeTrue();
+
+    compiled.querySelector<HTMLButtonElement>('button.cart-link')!.click();
+    fixture.detectChanges();
+
+    expect(drawer?.hasAttribute('inert')).toBeFalse();
+    expect(drawer?.textContent).toContain('Votre panier');
   });
 });

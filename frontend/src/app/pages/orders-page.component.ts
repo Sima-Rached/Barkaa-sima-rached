@@ -68,11 +68,11 @@ interface OrdersState {
   `,
   styles: `
     :host { display: block; }
-    .orders-page { width: min(100% - 3rem, 66rem); min-height: 32rem; margin: 0 auto; padding: 2.5rem 0 3rem; }
-    h1 { margin: 0 0 1.5rem; font-size: clamp(2.2rem, 5vw, 3.5rem); letter-spacing: -.06em; }
+    .orders-page { width: min(100% - 2.5rem, var(--container)); min-height: 32rem; margin: 0 auto; padding: 2.5rem 0 3rem; }
+    h1 { margin: 0 0 1.5rem; font-size: clamp(2.2rem, 5vw, 3.5rem); letter-spacing: -.035em; }
     .back-link { display: inline-block; margin-bottom: 1.2rem; color: var(--green-dark); font-weight: 700; text-decoration: none; }
     .order-list { display: grid; gap: 1rem; }
-    .order-card, .state-card { padding: 1.25rem; border: 1px solid var(--line); border-radius: .9rem; background: white; }
+    .order-card, .state-card { padding: 1.25rem; border: 1.5px solid var(--cocoa); border-radius: var(--radius); background: var(--surface); }
     .order-card header, .order-card footer, .order-card li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
     .order-card header { align-items: flex-start; }
     .order-card h2 { margin: 0; font-size: 1.1rem; }
@@ -88,10 +88,8 @@ interface OrdersState {
     .state-card { display: grid; min-height: 17rem; place-items: center; align-content: center; gap: .6rem; text-align: center; }
     .state-card h2, .state-card p { margin: 0; }
     .state-card p { color: var(--muted); }
-    .state-card--error { border-color: #edc0b9; background: #fff8f6; }
-    .button { display: inline-flex; min-height: 2.7rem; align-items: center; justify-content: center; padding: .6rem .9rem; border: 1px solid var(--line); border-radius: .6rem; color: var(--green-dark); font-weight: 700; text-decoration: none; }
-    .button--primary { border-color: var(--green); background: var(--green); color: white; }
-    @media (max-width: 560px) { .orders-page { width: min(100% - 2rem, 66rem); } .order-card { padding: 1rem; } .order-card li { align-items: flex-start; } }
+    .state-card--error { border-color: var(--danger); background: var(--danger-pale); }
+    @media (max-width: 560px) { .orders-page { width: min(100% - 2.5rem, var(--container)); } .order-card { padding: 1rem; } .order-card li { align-items: flex-start; } }
   `,
 })
 export class OrdersPageComponent {

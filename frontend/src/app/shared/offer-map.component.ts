@@ -15,7 +15,7 @@ import type { Offer } from '../core/models';
   `,
   styles: `
     :host { display: block; margin-bottom: 1.5rem; }
-    .map-panel { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 1rem; background: #eef2e9; }
+    .map-panel { position: relative; overflow: hidden; border: 1.5px solid var(--cocoa); border-radius: var(--radius); background: var(--surface-2); }
     .map { width: 100%; height: 22rem; }
     .map-note { position: absolute; z-index: 500; top: .75rem; right: .75rem; margin: 0; padding: .5rem .7rem; border-radius: .5rem; background: white; color: var(--ink-soft); font-size: .78rem; box-shadow: 0 .2rem .8rem rgb(35 60 41 / 12%); }
     .map-empty { position: absolute; z-index: 500; top: .75rem; left: .75rem; margin: 0; padding: .5rem .7rem; border-radius: .5rem; background: white; color: var(--ink-soft); font-size: .82rem; box-shadow: 0 .2rem .8rem rgb(35 60 41 / 12%); }

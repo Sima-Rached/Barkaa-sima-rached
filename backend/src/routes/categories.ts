@@ -124,10 +124,16 @@ categoriesRouter.delete(
   authenticate,
   authorize('ADMIN'),
   async (request, response) => {
-    const result = await pool.query(
-      'DELETE FROM categories WHERE id = $1',
-      [request.params['id']],
-    );
+    let result;
+    try {
+      result = await pool.query('DELETE FROM categories WHERE id = $1', [request.params['id']]);
+    } catch (error) {
+      if (typeof error === 'object' && error !== null && 'code' in error && error.code === '23503') {
+        response.status(409).json({ error: 'Category is used by offers and cannot be deleted' });
+        return;
+      }
+      throw error;
+    }
     if (result.rowCount === 0) {
       response.status(404).json({ error: 'Category not found' });
       return;

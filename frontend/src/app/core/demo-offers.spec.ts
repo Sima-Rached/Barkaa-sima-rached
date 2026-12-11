@@ -59,4 +59,15 @@ describe('demo offers', () => {
     expect(page.items.length).toBe(6);
     expect(page.pagination).toEqual({ page: 2, limit: 10, total: 16 });
   });
+
+  it('keeps only shops within 5 km of the user, nearest first', () => {
+    const now = new Date(2026, 11, 10, 9, 0);
+    // Centre de Tunis : Le Four des Nuages (≈ 1 km) et Le Petit Panier Vert (≈ 4 km) sont proches.
+    const page = filterDemoOffers({ latitude: '36.8', longitude: '10.18', radiusKm: '5', limit: '50' }, now);
+    expect(page.items.length).toBeGreaterThan(0);
+    expect(page.items.every((offer) => (offer.distanceKm ?? 99) <= 5)).toBeTrue();
+    const distances = page.items.map((offer) => offer.distanceKm ?? 0);
+    expect(distances).toEqual([...distances].sort((a, b) => a - b));
+    expect(page.items.some((offer) => offer.city === 'La Marsa')).toBeFalse();
+  });
 });

@@ -115,7 +115,7 @@ test('landing page uses supplied imagery, applies URL filters and fits desktop/t
 
   await page.setViewportSize({ width: 1414, height: 1000 });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Par Catégorie' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Par catégorie' })).toBeVisible();
   await expect(page.locator('.daily-card').nth(0)).toContainText('Vegetable Mix');
   await expect(page.locator('.daily-card').nth(1)).toContainText('Mystery Dessert box');
   await expect(page.getByRole('link', { name: 'L Pizza 4 Saisons', exact: true })).toBeVisible();
@@ -133,11 +133,6 @@ test('landing page uses supplied imagery, applies URL filters and fits desktop/t
   expect(horizontalOverflow).toBe(false);
   await page.screenshot({ path: '../docs/landing-mobile.png', fullPage: true });
 
-  // sur mobile, les filtres sont dans un panneau repliable
-  const filtersToggle = page.getByRole('button', { name: /^Filtres/ });
-  if (await filtersToggle.isVisible()) {
-    await filtersToggle.click();
-  }
   await page.locator('.landing-filters [name="city"]').fill('Tunis');
   await page.locator('.landing-filters [name="minDiscount"]').selectOption('50');
   await page.getByRole('button', { name: 'Voir les offres' }).click();

@@ -68,9 +68,9 @@ describe('LandingPageComponent', () => {
     harness.detectChanges();
 
     const page = harness.routeNativeElement as HTMLElement;
-    expect(page.querySelector('.landing-hero__slogan')?.textContent).toContain('اربح فلوسك');
-    expect(page.querySelector('#categories')?.textContent).toContain('Par Catégorie');
-    expect(page.querySelector('#daily-title')?.textContent).toContain('Offres Du Jour');
+    expect(page.querySelector('.hero__logo')?.textContent).toContain('بركة');
+    expect(page.querySelector('#categories')?.textContent).toContain('Par catégorie');
+    expect(page.querySelector('#daily-title')?.textContent).toContain('Offres du jour');
     expect(page.querySelectorAll('.landing-offer-card').length).toBe(3);
     expect(page.textContent).toContain('Panier de fruits');
     expect(page.querySelector('.discount-label')?.textContent).toContain('50%');

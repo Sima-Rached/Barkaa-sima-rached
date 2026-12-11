@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   createOrder,
+  createOrders,
   OrderConflictError,
   type OrderDatabase,
   type OrderTransactionClient,
@@ -104,6 +105,36 @@ test('createOrder rolls back and preserves unexpected database errors', async ()
       items: [{ offerId: firstOfferId, quantity: 1 }],
     }),
     /simulated order-item insert failure/,
+  );
+
+  assert.ok(fake.statements.some(({ sql }) => sql === 'ROLLBACK'));
+  assert.equal(fake.statements.some(({ sql }) => sql === 'COMMIT'), false);
+  assert.equal(fake.wasReleased(), true);
+});
+
+test('createOrders saves one order per seller inside a single transaction', async () => {
+  const fake = createDatabase();
+  const orders = await createOrders(fake.database, customerId, [
+    { fulfillmentMethod: 'PICKUP', items: [{ offerId: firstOfferId, quantity: 1 }] },
+    { fulfillmentMethod: 'DELIVERY', deliveryAddress: '10 Rue de Tunis', items: [{ offerId: secondOfferId, quantity: 2 }] },
+  ]);
+
+  assert.equal(orders.length, 2);
+  assert.equal(fake.statements.filter(({ sql }) => sql === 'BEGIN').length, 1);
+  assert.equal(fake.statements.filter(({ sql }) => sql === 'COMMIT').length, 1);
+  assert.equal(fake.statements.filter(({ sql }) => sql.includes('INSERT INTO orders')).length, 2);
+  assert.equal(fake.wasReleased(), true);
+});
+
+test('createOrders rolls back every order when one of them fails', async () => {
+  const fake = createDatabase({ fulfillmentMethods: ['PICKUP'] });
+
+  await assert.rejects(
+    createOrders(fake.database, customerId, [
+      { fulfillmentMethod: 'PICKUP', items: [{ offerId: firstOfferId, quantity: 1 }] },
+      { fulfillmentMethod: 'DELIVERY', deliveryAddress: '10 Rue de Tunis', items: [{ offerId: secondOfferId, quantity: 1 }] },
+    ]),
+    (error: unknown) => error instanceof OrderConflictError,
   );
 
   assert.ok(fake.statements.some(({ sql }) => sql === 'ROLLBACK'));
