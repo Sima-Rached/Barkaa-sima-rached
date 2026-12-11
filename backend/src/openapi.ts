@@ -156,6 +156,35 @@ export const openApiDocument = {
     },
   },
   paths: {
+    '/contact': {
+      post: {
+        tags: ['Contact'],
+        summary: 'Envoyer un message au support',
+        description: 'Enregistre un message du formulaire de contact (sans authentification).',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['name', 'email', 'subject', 'message'],
+                properties: {
+                  name: { type: 'string', minLength: 1, maxLength: 150 },
+                  email: { type: 'string', format: 'email', maxLength: 255 },
+                  subject: { type: 'string', minLength: 1, maxLength: 200 },
+                  message: { type: 'string', minLength: 10, maxLength: 5000 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '201': { description: 'Message enregistré' },
+          '400': { description: 'Données invalides' },
+          '500': { description: 'Erreur lors de l’enregistrement' },
+        },
+      },
+    },
     '/health': {
       get: {
         tags: ['Auth'],
@@ -209,36 +238,36 @@ export const openApiDocument = {
           '401': { description: 'Token absent ou invalide' },
           '404': { description: 'Utilisateur introuvable' },
         },
-        patch: {
-          tags: ['Auth'],
-          summary: 'Modifier le profil courant',
-          security: [{ bearerAuth: [] }],
-          requestBody: {
-            required: true,
-            content: { 'application/json': { schema: { $ref: '#/components/schemas/ProfileUpdateRequest' } } },
-          },
-          responses: {
-            '200': { description: 'Profil mis à jour' },
-            '400': { description: 'Données invalides' },
-            '401': { description: 'Authentification requise' },
-            '409': { description: 'E-mail déjà utilisé' },
-          },
+      },
+      patch: {
+        tags: ['Auth'],
+        summary: 'Modifier le profil courant',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { $ref: '#/components/schemas/ProfileUpdateRequest' } } },
         },
+        responses: {
+          '200': { description: 'Profil mis à jour' },
+          '400': { description: 'Données invalides' },
+          '401': { description: 'Authentification requise' },
+          '409': { description: 'E-mail déjà utilisé' },
+        },
+      },
     },
     '/auth/me/password': {
-        put: {
-          tags: ['Auth'],
-          summary: 'Changer le mot de passe courant',
-          security: [{ bearerAuth: [] }],
-          requestBody: {
-            required: true,
-            content: { 'application/json': { schema: { $ref: '#/components/schemas/PasswordChangeRequest' } } },
-          },
-          responses: {
-            '200': { description: 'Mot de passe mis à jour' },
-            '400': { description: 'Mot de passe actuel incorrect ou données invalides' },
-            '401': { description: 'Authentification requise' },
-          },
+      put: {
+        tags: ['Auth'],
+        summary: 'Changer le mot de passe courant',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { $ref: '#/components/schemas/PasswordChangeRequest' } } },
+        },
+        responses: {
+          '200': { description: 'Mot de passe mis à jour' },
+          '400': { description: 'Mot de passe actuel incorrect ou données invalides' },
+          '401': { description: 'Authentification requise' },
         },
       },
     },

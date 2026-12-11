@@ -53,7 +53,7 @@ Se connecter en administrateur : **Connexion** → `admin@barkaa.local` + le mot
 
 Parcours vendeur : **Devenir vendeur partenaire** (`/devenir-vendeur`) crée un compte vendeur et sa boutique (avec sa position sur la carte). La boutique reste « En attente » jusqu'à sa validation dans `/admin/sellers` ; le vendeur suit son statut dans `/seller/shop` et peut publier ses offres une fois validé.
 
-Photos des offres : `frontend/public/images/offers/` (Wikimedia Commons, auteurs et licences dans `CREDITS.md` et sur la page Mentions légales).
+Photos des offres et détourages : `frontend/public/images/offers/` et `frontend/public/images/deco/` (Wikimedia Commons, auteurs et licences dans `frontend/public/images/offers/CREDITS.md` et sur la page Mentions légales).
 
 Arrêt : `docker compose down`. Pour supprimer aussi les données : `docker compose down -v`.
 
@@ -139,5 +139,7 @@ cd frontend && npm ci && npm start      # Angular sur :4200, proxy /api → :300
 - [Angular](https://angular.dev), [Express](https://expressjs.com), [PostgreSQL](https://www.postgresql.org), [Zod](https://zod.dev)
 - [swagger-ui-express](https://github.com/scottie1984/swagger-ui-express) pour Swagger UI
 - [Leaflet](https://leafletjs.com) et les tuiles [OpenStreetMap](https://www.openstreetmap.org/copyright) (© contributeurs OpenStreetMap) pour la carte
-- Police [Inter](https://rsms.me/inter/) (Google Fonts, licence SIL OFL)
+- Polices [DM Sans](https://fonts.google.com/specimen/DM+Sans), [Fraunces](https://fonts.google.com/specimen/Fraunces), [Gochi Hand](https://fonts.google.com/specimen/Gochi+Hand) et [Aref Ruqaa](https://fonts.google.com/specimen/Aref+Ruqaa) (Google Fonts, licence SIL OFL)
+- Photos des offres (`frontend/public/images/offers/`) et détourages décoratifs (`frontend/public/images/deco/`, fond blanc rendu transparent) : [Wikimedia Commons](https://commons.wikimedia.org), licences CC0, domaine public, CC BY et CC BY-SA ; auteur, licence et lien de chaque image dans `frontend/public/images/offers/CREDITS.md` et sur la page Mentions légales
+- Style visuel inspiré de l’esthétique des boutiques en ligne « artisanales » (couleurs beurre/chocolat, typographie serif, tiroir de panier) ; aucun logo ni visuel d’une marque tierce n’est réutilisé
 - Illustrations de `frontend/public/images/landing/` : *[à compléter : origine des illustrations]*
