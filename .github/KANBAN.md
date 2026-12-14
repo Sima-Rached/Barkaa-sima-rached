@@ -39,11 +39,10 @@ Les dates des tâches terminées sont celles des commits correspondants dans l�
 | 13 | Tests | Tests unitaires Angular (services, composants, pipes, validateurs) et API | 04/12/2026 | ✅ Terminé |
 | 14 | Pages d’information et identité visuelle | Pages légales, FAQ, contact, catégories, refonte visuelle | 11/12/2026 | ✅ Terminé |
 | 15 | Conteneurisation | Dockerfiles multi-étapes, `docker-compose.yml`, `.dockerignore`, `.env.example` | 11/12/2026 | ✅ Terminé |
-| 16 | Nettoyage du dépôt | Supprimer les fichiers inutiles, compléter les sources du README | 18/12/2026 | 👀 En revue |
-| 17 | Kanban conforme | Renommer le projet, colonnes de l’énoncé, issues complètes | 18/12/2026 | 👀 En revue |
-| 18 | Rapport | Rapport PDF : besoins, conception, architecture, choix techniques, tests, Docker, captures | 18/12/2026 | 👀 En revue |
-| 19 | Support de présentation | Diapositives (PDF) et script de démonstration | 18/12/2026 | 👀 En revue |
-| 20 | Soutenance | Démonstration individuelle avec `docker compose up --build` | 18/12/2026 | 📝 À faire |
+| 16 | Nettoyage du dépôt | Supprimer les fichiers inutiles, compléter les sources du README | 12/12/2026 | ✅ Terminé |
+| 17 | Kanban conforme | Renommer le projet, colonnes de l’énoncé, issues complètes | 12/12/2026 | ✅ Terminé |
+| 18 | Rapport | Rapport PDF : besoins, conception, architecture, choix techniques, tests, Docker, captures | 18/12/2026 | ✅ Terminé |
+| 19 | Support de présentation | Diapositives (PDF) et script de démonstration | 12/12/2026 | ✅ Terminé |
 
 ## Mise en place sur GitHub (à faire une fois dans l’interface)
 
