@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barkaa — Soutenance</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..800&family=Fraunces:opsz,wght@9..144,600..900&family=DM+Mono&family=Aref+Ruqaa:wght@700&family=Gochi+Hand&display=swap">
+<style>
+/* Diapositives 16:9 (1280 × 720). Ouvrir dans un navigateur : flèches ← → pour naviguer.
+   Export PDF : une diapositive par page (@page). */
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #3b2210; }
+body { font: 29px/1.45 "DM Sans", Arial, sans-serif; color: #3b2210; }
+.slide { position: relative; width: 1280px; height: 720px; margin: 24px auto; padding: 64px 80px; overflow: hidden; background: #fffaeb; break-after: page; }
+.slide.butter { background: #fde27a; }
+.slide.cocoa { background: #4a2810; color: #fffaeb; }
+h1, h2 { font-family: Fraunces, Georgia, serif; margin: 0 0 22px; line-height: 1.05; letter-spacing: -.01em; }
+h1 { font-size: 76px; }
+h2 { font-size: 50px; margin-bottom: 34px; }
+.cocoa h2 { color: #fde27a; }
+p { margin: 0 0 14px; }
+ul { margin: 0; padding-left: 26px; } li { margin-bottom: 10px; }
+code { font-family: "DM Mono", Consolas, monospace; font-size: .82em; background: #fbeab8; padding: 1px 6px; border-radius: 5px; }
+pre { margin: 0; padding: 20px 24px; border-radius: 14px; background: #2b1a0d; color: #f9ecd0; font: 19px/1.5 "DM Mono", Consolas, monospace; white-space: pre-wrap; }
+pre code { background: none; padding: 0; font-size: inherit; }
+.num { position: absolute; right: 40px; bottom: 26px; font-size: 16px; opacity: .6; }
+.hand { font-family: "Gochi Hand", cursive; color: #1f5c3a; }
+.ar { font-family: "Aref Ruqaa", serif; color: #1f5c3a; font-size: 120px; line-height: 1; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.card { padding: 22px 24px; border: 2px solid #4a2810; border-radius: 18px; background: #fffaeb; box-shadow: 4px 5px 0 #4a2810; }
+.card h3 { margin: 0 0 10px; font-family: Fraunces, Georgia, serif; font-size: 31px; }
+.card p { font-size: 23px; margin: 0; }
+.shot { display: block; max-width: 100%; border: 2px solid #4a2810; border-radius: 12px; box-shadow: 4px 5px 0 #4a2810; }
+.checks { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 40px; font-size: 26px; list-style: none; padding: 0; }
+.checks li { margin: 0; padding-left: 34px; position: relative; }
+.checks li::before { content: "✓"; position: absolute; left: 0; top: -1px; width: 24px; height: 24px; border-radius: 50%; background: #1f5c3a; color: #fffaeb; font-size: 15px; display: grid; place-items: center; }
+.checks li.bonus::before { content: "★"; background: #e2683c; }
+.flow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 23px; }
+.flow span { padding: 12px 18px; border: 2px solid #4a2810; border-radius: 999px; background: #fffaeb; font-weight: 700; }
+.flow b { font-size: 26px; }
+.big { font-family: Fraunces, Georgia, serif; font-size: 96px; font-weight: 900; line-height: 1; }
+.muted { opacity: .75; font-size: 23px; }
+.cocoa code { background: #6b4220; color: #fde27a; }
+@media screen { body.nav .slide { display: none; margin: 0 auto; } body.nav .slide.on { display: block; } body.nav { display: grid; place-items: center; min-height: 100vh; } }
+@media print { body { background: none; } .slide { margin: 0; } }
+</style>
+</head>
+<body>
+
+<section class="slide butter">
+  <div class="ar" lang="ar" dir="rtl">بركة</div>
+  <h1 style="margin-top:24px">Barkaa</h1>
+  <p style="font-size:34px;max-width:880px">La marketplace anti-gaspillage du Grand Tunis : les invendus frais du quartier, <span class="hand" style="font-size:40px">à prix réduit.</span></p>
+  <p class="muted" style="margin-top:60px">Projet Angular individuel · Module Développement Angular (ICE4) · Sima Rached · Décembre 2026</p>
+  <span class="num">1</span>
+</section>
+
+<section class="slide">
+  <h2>Le problème et l’idée</h2>
+  <div class="grid2">
+    <div>
+      <p>Chaque soir, des produits encore bons sont jetés par les boulangeries, épiceries et restaurants.</p>
+      <ul>
+        <li>Le commerçant publie ses invendus du jour, <strong>au moins 30 % moins chers</strong>.</li>
+        <li>Le client réserve en ligne, à moins de <strong>5 km</strong>.</li>
+        <li>Retrait en boutique ou livraison.</li>
+      </ul>
+    </div>
+    <img class="shot" src="../rapport/captures/01-accueil.png" alt="Accueil de Barkaa">
+  </div>
+  <span class="num">2</span>
+</section>
+
+<section class="slide">
+  <h2>Trois rôles, trois espaces</h2>
+  <div class="grid3">
+    <div class="card"><h3>Client</h3><p>Marché filtrable, carte, panier multi-commerçants, paiement simulé, suivi et annulation des commandes.</p></div>
+    <div class="card"><h3>Vendeur</h3><p>Demande de boutique avec position sur la carte, CRUD des offres, traitement des commandes, tableau de bord.</p></div>
+    <div class="card"><h3>Administrateur</h3><p>Validation des commerçants, CRUD des catégories, indicateurs globaux.</p></div>
+  </div>
+  <p class="muted" style="margin-top:40px">Les accès sont protégés deux fois : guards dans Angular, JWT et rôles dans l’API.</p>
+  <span class="num">3</span>
+</section>
+
+<section class="slide butter">
+  <h2>Architecture</h2>
+  <div class="flow" style="margin:30px 0 40px">
+    <span>Angular 20</span><b>→</b><span>Nginx (4200)</span><b>→</b><span>/api → Express 5 (3000)</span><b>→</b><span>PostgreSQL 17</span>
+  </div>
+  <div class="grid3">
+    <div class="card"><h3>Frontend</h3><p>Composants standalone, Signals, formulaires réactifs, Leaflet / OpenStreetMap.</p></div>
+    <div class="card"><h3>API</h3><p>TypeScript, validation zod, JWT + bcrypt, SQL paramétré, transactions.</p></div>
+    <div class="card"><h3>Docker</h3><p>4 services, une seule commande : <code>docker compose up --build</code>.</p></div>
+  </div>
+  <span class="num">4</span>
+</section>
+
+<section class="slide">
+  <h2>Les principes Angular demandés</h2>
+  <ul class="checks">
+    <li>Composants réutilisables, <code>input()</code> / <code>output()</code></li>
+    <li>Routage avec <code>:id</code> et <code>:slug</code></li>
+    <li><code>@if</code> / <code>@for</code> et 2 pipes personnalisés</li>
+    <li>Formulaires réactifs + 5 validateurs personnalisés</li>
+    <li>Services et injection de dépendances</li>
+    <li>HttpClient : CRUD offres et catégories</li>
+    <li>État partagé en Signals</li>
+    <li>61 tests (services, composants, pipes)</li>
+    <li class="bonus">Bonus : guards par rôle</li>
+    <li class="bonus">Bonus : interceptor token + erreurs</li>
+  </ul>
+  <span class="num">5</span>
+</section>
+
+<section class="slide">
+  <h2>Le panier : un état partagé en Signals</h2>
+  <div class="grid2">
+    <pre><code>private readonly lineState = signal&lt;CartLine[]&gt;([]);
+readonly lines = this.lineState.asReadonly();
+
+readonly count = computed(() =&gt;
+  this.lines().reduce((s, l) =&gt; s + l.quantity, 0));
+
+readonly groups = computed&lt;CartGroup[]&gt;(() =&gt;
+  /* un groupe par commerçant */);</code></pre>
+    <div>
+      <img class="shot" src="../rapport/captures/06-tiroir-panier.png" alt="Tiroir du panier">
+      <p class="muted" style="margin-top:14px">En-tête, tiroir, page panier et paiement lisent les mêmes Signals : une seule source de vérité.</p>
+    </div>
+  </div>
+  <span class="num">6</span>
+</section>
+
+<section class="slide">
+  <h2>Formulaire réactif et validateur personnalisé</h2>
+  <div class="grid2">
+    <div>
+      <pre><code>this.fb.group({
+  title: ['', [Validators.required]],
+  originalPrice: [0, [Validators.min(0.1)]],
+  discountedPrice: [0, [Validators.min(0.1)]],
+  expiresAt: ['', [futureDateValidator()]],
+}, { validators: [
+  minDiscountValidator(30),
+  dateOrderValidator('startsAt', 'expiresAt'),
+] });</code></pre>
+      <p class="muted" style="margin-top:14px">La règle des 30 % est vérifiée 3 fois : formulaire, API, contrainte SQL.</p>
+    </div>
+    <img class="shot" src="../rapport/captures/09-formulaire-validation.png" alt="Formulaire avec erreur de remise" style="max-height:520px;object-fit:cover;object-position:top">
+  </div>
+  <span class="num">7</span>
+</section>
+
+<section class="slide">
+  <h2>Bonus : guards et interceptor</h2>
+  <div class="grid2">
+    <pre><code>export function roleGuard(...roles): CanActivateFn {
+  return (_route, state) =&gt; {
+    if (!auth.isAuthenticated())
+      return router.createUrlTree(['/login'],
+        { queryParams: { returnUrl: state.url } });
+    return roles.includes(auth.user()?.role)
+      ? true : router.createUrlTree(['/account']);
+  };
+}
+// { path: 'seller/offers',
+//   canActivate: [roleGuard('SELLER', 'ADMIN')] }</code></pre>
+    <pre><code>export const apiInterceptor: HttpInterceptorFn =
+  (request, next) =&gt; {
+  const token = auth.getAccessToken();
+  const req = token &amp;&amp; request.url.startsWith('/api/')
+    ? request.clone({ setHeaders:
+        { Authorization: `Bearer ${token}` } })
+    : request;
+  return next(req).pipe(catchError(error =&gt; {
+    apiErrors.report(error);
+    return throwError(() =&gt; error);
+  }));
+};</code></pre>
+  </div>
+  <span class="num">8</span>
+</section>
+
+<section class="slide butter">
+  <h2>API REST documentée avec Swagger UI</h2>
+  <div class="grid2">
+    <div>
+      <ul>
+        <li><strong>29 opérations</strong> décrites : résumé, paramètres, corps, codes de réponse.</li>
+        <li>Sécurité <code>bearerAuth</code> : bouton « Authorize ».</li>
+        <li>Validation zod → <code>400</code>, token absent → <code>401</code>, mauvais rôle → <code>403</code>.</li>
+        <li>Accès : <code>localhost:3000/swagger</code></li>
+      </ul>
+    </div>
+    <img class="shot" src="../rapport/captures/12-swagger.png" alt="Swagger UI" style="max-height:540px;object-fit:cover;object-position:top">
+  </div>
+  <span class="num">9</span>
+</section>
+
+<section class="slide">
+  <h2>Des commandes fiables</h2>
+  <div class="grid2">
+    <pre><code>BEGIN;
+SELECT ... FROM offers o
+  WHERE o.id = $1
+  FOR UPDATE OF o;        -- verrou sur le stock
+UPDATE offers
+  SET quantity = quantity - $1;
+INSERT INTO orders ...;   -- une par commerçant
+COMMIT;                   -- ou ROLLBACK</code></pre>
+    <div>
+      <ul>
+        <li>Deux clients ne peuvent pas acheter le dernier article en même temps.</li>
+        <li>Panier multi-commerçants : toutes les commandes passent, ou aucune.</li>
+        <li>Statuts : en attente → confirmée → en préparation → prête / en livraison → terminée.</li>
+      </ul>
+    </div>
+  </div>
+  <span class="num">10</span>
+</section>
+
+<section class="slide cocoa">
+  <h2>Une seule commande : <span style="white-space:nowrap">docker compose up --build</span></h2>
+  <div class="grid2" style="margin-top:20px">
+    <ul>
+      <li><strong>db</strong> : PostgreSQL 17, volume, contrôle de santé</li>
+      <li><strong>api</strong> : démarre quand la base est prête, applique les migrations</li>
+      <li><strong>seed</strong> : comptes et offres de démonstration</li>
+      <li><strong>frontend</strong> : build Node → image Nginx</li>
+    </ul>
+    <ul>
+      <li>Builds multi-étapes, API exécutée sans root</li>
+      <li><code>.env.example</code> fourni, aucun secret dans le dépôt</li>
+      <li>Nginx relaie <code>/api/</code> : une seule origine, pas de CORS</li>
+      <li>Application <code>localhost:4200</code> · Swagger <code>localhost:3000/swagger</code></li>
+    </ul>
+  </div>
+  <span class="num">11</span>
+</section>
+
+<section class="slide">
+  <h2>Tests</h2>
+  <div class="grid2" style="align-items:center">
+    <div style="display:flex;gap:60px">
+      <div><div class="big">61</div><p>tests Angular<br><span class="muted">Karma + Jasmine</span></p></div>
+      <div><div class="big">29</div><p>tests API<br><span class="muted">node:test</span></p></div>
+    </div>
+    <ul>
+      <li><strong>Services</strong> : panier, offres du vendeur, catalogue, auth, commandes</li>
+      <li><strong>HTTP sans réseau</strong> : <code>HttpTestingController</code></li>
+      <li><strong>Composants</strong> : application, accueil, paiement, FAQ, contact</li>
+      <li><strong>Pipes et validateurs</strong></li>
+      <li><strong>API</strong> : rôles (403), remise de 30 %, rayon de 5 km, OpenAPI</li>
+    </ul>
+  </div>
+  <span class="num">12</span>
+</section>
+
+<section class="slide">
+  <h2>Gestion de projet</h2>
+  <div class="grid2">
+    <div class="card"><h3>Kanban « Suivi du projet - Barkaa »</h3><p>📌 Backlog · 📝 À faire · 🔄 En cours · 👀 En revue · ✅ Terminé. Une issue par tâche : responsable, description, date limite, état.</p></div>
+    <div class="card"><h3>Git</h3><p>Phases 1 à 9 sur <code>main</code>. Depuis le 14 décembre : une branche par tâche (<code>docs/…</code>, <code>chore/…</code>) et une Pull Request. Leçon retenue : brancher dès le début.</p></div>
+  </div>
+  <span class="num">13</span>
+</section>
+
+<section class="slide">
+  <h2>Limites et suites</h2>
+  <div class="grid2">
+    <ul>
+      <li>Paiement simulé</li>
+      <li>Pas de rafraîchissement du token</li>
+      <li>Panier perdu au rechargement</li>
+      <li>Stock non restitué à l’annulation</li>
+    </ul>
+    <ul>
+      <li>Passerelle de paiement</li>
+      <li>Cookie <code>HttpOnly</code> + jeton de rafraîchissement</li>
+      <li>Panier sauvegardé</li>
+      <li>Tests de bout en bout et intégration continue</li>
+    </ul>
+  </div>
+  <span class="num">14</span>
+</section>
+
+<section class="slide butter" style="display:grid;place-content:center;text-align:center">
+  <div class="ar" lang="ar" dir="rtl">بركة</div>
+  <h1 style="margin-top:20px">Démonstration</h1>
+  <p class="hand" style="font-size:44px">Merci ! Des questions ?</p>
+  <span class="num">15</span>
+</section>
+
+<script>
+{
+  // Navigation au clavier dans le navigateur (désactivée pour l'export PDF).
+  if (!/[?&]print\b/.test(location.search)) {
+    const slides = [...document.querySelectorAll('.slide')];
+    let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+    document.body.classList.add('nav');
+    const show = () => { slides.forEach((s, j) => s.classList.toggle('on', j === i)); location.hash = String(i + 1); };
+    addEventListener('keydown', e => {
+      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { i = Math.min(i + 1, slides.length - 1); show(); }
+      if (['ArrowLeft', 'PageUp'].includes(e.key)) { i = Math.max(i - 1, 0); show(); }
+    });
+    addEventListener('click', () => { i = Math.min(i + 1, slides.length - 1); show(); });
+    show();
+  }
+}
+</script>
+</body>
+</html>
