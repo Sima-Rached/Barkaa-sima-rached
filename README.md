@@ -131,7 +131,8 @@ cd frontend && npm ci && npm start      # Angular sur :4200, proxy /api → :300
 
 ## 🌿 Organisation Git
 
-- Une branche par fonctionnalité (`feature/crud-offres`, `feature/design-moderne`…), intégrée par Pull Request.
+- Les premières phases (socle, API, marketplace, panier, tableaux de bord, tests, refonte visuelle) ont été commitées directement sur `main`.
+- Depuis le 14 décembre 2026, chaque tâche part d’une branche dédiée (`chore/…`, `docs/…`, `feature/…`) et est intégrée par Pull Request après relecture.
 - Suivi des tâches sur le Kanban GitHub Projects « Suivi du projet - Barkaa » : 📌 Backlog, 📝 À faire, 🔄 En cours, 👀 En revue, ✅ Terminé.
 
 ## 📚 Sources externes
@@ -142,4 +143,4 @@ cd frontend && npm ci && npm start      # Angular sur :4200, proxy /api → :300
 - Polices [DM Sans](https://fonts.google.com/specimen/DM+Sans), [Fraunces](https://fonts.google.com/specimen/Fraunces), [Gochi Hand](https://fonts.google.com/specimen/Gochi+Hand) et [Aref Ruqaa](https://fonts.google.com/specimen/Aref+Ruqaa) (Google Fonts, licence SIL OFL)
 - Photos des offres (`frontend/public/images/offers/`) et détourages décoratifs (`frontend/public/images/deco/`, fond blanc rendu transparent) : [Wikimedia Commons](https://commons.wikimedia.org), licences CC0, domaine public, CC BY et CC BY-SA ; auteur, licence et lien de chaque image dans `frontend/public/images/offers/CREDITS.md` et sur la page Mentions légales
 - Style visuel inspiré de l’esthétique des boutiques en ligne « artisanales » (couleurs beurre/chocolat, typographie serif, tiroir de panier) ; aucun logo ni visuel d’une marque tierce n’est réutilisé
-- Illustrations de `frontend/public/images/landing/` : *[à compléter : origine des illustrations]*
+- Illustrations de `frontend/public/images/landing/` : créées avec [Canva](https://www.canva.com) (éléments de la bibliothèque Canva, utilisés selon sa [licence de contenu](https://www.canva.com/policies/content-license-agreement/)) ; les quatre `offer-*.svg` sont des illustrations génériques dessinées pour le projet
