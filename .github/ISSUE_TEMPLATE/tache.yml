@@ -1,0 +1,59 @@
+name: Tâche du projet
+description: Une tâche du Kanban « Suivi du projet - Barkaa » (responsable, description, échéance, état).
+title: "[Tâche] "
+assignees:
+  - Sima-Rached
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Ce qu’il faut faire et pourquoi.
+    validations:
+      required: true
+  - type: textarea
+    id: criteres
+    attributes:
+      label: Critères d’acceptation
+      description: Comment vérifier que la tâche est terminée.
+      placeholder: |
+        - [ ] …
+        - [ ] …
+    validations:
+      required: true
+  - type: input
+    id: echeance
+    attributes:
+      label: Date limite
+      description: Format JJ/MM/AAAA (à reporter aussi dans le champ « Échéance » du projet).
+      placeholder: 18/12/2026
+    validations:
+      required: true
+  - type: dropdown
+    id: etat
+    attributes:
+      label: État
+      options:
+        - 📌 Backlog
+        - 📝 À faire
+        - 🔄 En cours
+        - 👀 En revue
+        - ✅ Terminé
+      default: 0
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type de tâche
+      options:
+        - Cahier des charges
+        - Maquettes
+        - Conception
+        - Développement
+        - Tests
+        - Conteneurisation
+        - Rapport
+        - Soutenance
+    validations:
+      required: true
