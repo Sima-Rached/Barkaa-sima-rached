@@ -1,109 +1,54 @@
-# Kanban GitHub recommandé
+# Suivi du projet - Barkaa
 
-## Projet distant
-- **Projet** : [Barkaa Scrum](https://github.com/users/Sima-Rached/projects/1)
-- **Issues Phase 2** :
-  - [#1 Inscription utilisateur](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/1)
-  - [#2 Connexion JWT](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/2)
-  - [#3 Autorisation par rôle](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/3)
-  - [#4 Profils vendeurs](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/4)
-  - [#5 CRUD catégories](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/5)
+Tableau GitHub Projects du dépôt, conforme à l’énoncé du module Développement Angular.
 
-Créer un projet GitHub Projects nommé **Barkaa Scrum** et utiliser ces colonnes :
-
-1. **Backlog**
-2. **Ready**
-3. **In Progress**
-4. **In Review**
-5. **Done**
+- **Nom du projet** : `Suivi du projet - Barkaa`
+- **Colonnes (champ Status)** : 📌 Backlog · 📝 À faire · 🔄 En cours · 👀 En revue · ✅ Terminé
+- **Champs de chaque issue** : responsable (Assignees), description, date limite (champ date « Échéance »), état (colonne)
+- **Modèle d’issue** : `.github/ISSUE_TEMPLATE/tache.yml` impose ces quatre informations.
 
 ## Règles de mouvement
-- Une issue reste en **Backlog** tant que ses dépendances ne sont pas identifiées.
-- Une issue passe en **Ready** lorsque son objectif, ses critères d’acceptation et ses labels sont complets.
-- Une issue passe en **In Progress** uniquement lorsqu’un développeur est assigné.
-- Une issue passe en **In Review** lorsqu’une Pull Request est ouverte.
-- Une issue passe en **Done** lorsqu’elle est mergée dans `main` et que ses critères d’acceptation sont vérifiés.
 
-## WIP limits
-- Ready : aucune limite
-- In Progress : 2 maximum
-- In Review : 3 maximum
+| Colonne | Une issue y entre quand… |
+|---|---|
+| 📌 Backlog | la tâche est identifiée mais pas encore détaillée |
+| 📝 À faire | la description, les critères d’acceptation et l’échéance sont remplis |
+| 🔄 En cours | une branche `feature/…`, `docs/…` ou `chore/…` est créée pour elle |
+| 👀 En revue | une Pull Request liée (`Closes #n`) est ouverte |
+| ✅ Terminé | la Pull Request est fusionnée dans `main` et les critères sont vérifiés |
 
-## Priorité initiale
-Le sprint Phase 2 doit commencer par :
-1. Issue 1 — Inscription utilisateur — **In Review**
-2. Issue 2 — Connexion JWT — **In Review**
-3. Issue 3 — Autorisation par rôle — **In Review**
-4. Issue 4 — Profils vendeurs — **In Review**
-5. Issue 5 — CRUD catégories — **In Review**
+## Tâches
 
-## Mise à jour du 3 décembre 2026
-- Les routes `/api/auth/register`, `/api/auth/login` et `/api/auth/me` ont été implémentées.
-- Les garde-fous JWT et rôles ont été ajoutés.
-- Le profil vendeur et la modération sont disponibles.
-- Le CRUD administrateur des catégories est disponible avec pagination.
-- La migration PostgreSQL Phase 2 est ajoutée.
-- Les tests d’autorisation passent et le backend compile.
-- La validation Docker reste bloquée localement tant que Docker n’est pas installé.
+Responsable de toutes les tâches : @Sima-Rached (projet individuel).
+Les dates des tâches terminées sont celles des commits correspondants dans l’historique Git.
 
-## Phase 3 — Mise à jour
-- [#6 Modèle métier Phase 3](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/6)
-- [#7 CRUD des offres](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/7)
-- [#8 Recherche, filtres et pagination](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/8)
-- [#9 Commandes transactionnelles](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/9)
-- [#10 Transitions des commandes](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/10)
-- Les migrations PostgreSQL Phase 3 ont été ajoutées.
-- Les routes `/api/offers` et `/api/orders` sont implémentées.
-- Les tests de remise minimale passent.
-- Les builds backend passent.
+| # | Tâche | Description | Échéance | État |
+|---|---|---|---|---|
+| 1 | Cahier des charges | Besoins, rôles (client, vendeur, admin), règle des 30 % de remise minimum, périmètre Grand Tunis | 03/12/2026 | ✅ Terminé |
+| 2 | Maquettes | Maquettes de l’accueil et du formulaire d’offre (`docs/design-*.png`) | 08/12/2026 | ✅ Terminé |
+| 3 | Conception | Modèle de données PostgreSQL, routes REST, architecture Angular (pages, composants partagés, services) | 03/12/2026 | ✅ Terminé |
+| 4 | Socle technique | Angular, Express TypeScript, PostgreSQL, `/api/health` | 03/12/2026 | ✅ Terminé |
+| 5 | Authentification JWT et rôles (issues #1 à #3) | Inscription, connexion, middleware `authenticate` / `authorize` | 03/12/2026 | ✅ Terminé |
+| 6 | Profils vendeurs (issue #4) | Demande de boutique, validation par l’admin, position sur la carte | 03/12/2026 | ✅ Terminé |
+| 7 | CRUD catégories (issue #5) | API et écran admin `/admin/categories` | 03/12/2026 | ✅ Terminé |
+| 8 | CRUD offres (issues #6, #7) | API, formulaire réactif avec validateurs personnalisés, liste du vendeur | 03/12/2026 | ✅ Terminé |
+| 9 | Recherche, filtres, carte (issue #8) | Filtres, rayon de 5 km, carte Leaflet / OpenStreetMap | 03/12/2026 | ✅ Terminé |
+| 10 | Panier et commandes (issues #9, #10) | Panier multi-commerçants (Signals), commande transactionnelle, suivi des statuts | 03/12/2026 | ✅ Terminé |
+| 11 | Documentation Swagger (issue #11) | Document OpenAPI complet sur `/swagger`, capture dans le README | 11/12/2026 | ✅ Terminé |
+| 12 | Tableaux de bord par rôle | Client, vendeur, administrateur | 03/12/2026 | ✅ Terminé |
+| 13 | Tests | Tests unitaires Angular (services, composants, pipes, validateurs) et API | 04/12/2026 | ✅ Terminé |
+| 14 | Pages d’information et identité visuelle | Pages légales, FAQ, contact, catégories, refonte visuelle | 11/12/2026 | ✅ Terminé |
+| 15 | Conteneurisation | Dockerfiles multi-étapes, `docker-compose.yml`, `.dockerignore`, `.env.example` | 11/12/2026 | ✅ Terminé |
+| 16 | Nettoyage du dépôt | Supprimer les fichiers inutiles, compléter les sources du README | 18/12/2026 | 👀 En revue |
+| 17 | Kanban conforme | Renommer le projet, colonnes de l’énoncé, issues complètes | 18/12/2026 | 👀 En revue |
+| 18 | Rapport | Rapport PDF : besoins, conception, architecture, choix techniques, tests, Docker, captures | 18/12/2026 | 👀 En revue |
+| 19 | Support de présentation | Diapositives (PDF) et script de démonstration | 18/12/2026 | 👀 En revue |
+| 20 | Soutenance | Démonstration individuelle avec `docker compose up --build` | 18/12/2026 | 📝 À faire |
 
-## Phase 4 — Mise à jour
-- [#11 Swagger/OpenAPI](https://github.com/Sima-Rached/Barkaa-sima-rached/issues/11)
-- Swagger UI sera disponible à `/swagger`.
-- Le document OpenAPI sera disponible à `/swagger.json`.
-- Les routes, schémas, paramètres, réponses HTTP et JWT Bearer sont documentés.
-- Issue #11 est encore en **Backlog** sur le projet GitHub; la déplacer après validation.
+## Mise en place sur GitHub (à faire une fois dans l’interface)
 
-## Phase 5 — Interface Angular
-- Layout responsive, landing page, marketplace filtrable, détail d’offre, connexion et espace protégé implémentés.
-- Build de production réussi; les deux tests Angular passent avec Edge headless.
-- Issues GitHub Phase 5 à créer et ajouter au projet **Barkaa Scrum** après validation des tests.
-- État local : implémentation terminée, revue et synchronisation distantes en attente.
-
-## Phase 6 — Géolocalisation et carte
-- Recherche par rayon autour de la position uniquement après clic; les coordonnées ne sont pas ajoutées à l’URL.
-- Filtres Grand Tunis et ville, rayon de 25 km, avec saisie de ville comme solution de repli.
-- Carte OpenStreetMap; positions d’offres arrondies à deux décimales et offres regroupées par zone.
-- L’approbation d’un vendeur exige désormais une ville; les coordonnées doivent être fournies par paire.
-- Issues GitHub Phase 6 et placement dans le projet à synchroniser après validation.
-- Builds et tests ciblés réussis; migration PostgreSQL ajoutée, mais non exécutée faute de Docker.
-
-## Phase 7 — Panier et commandes
-- Panier réactif avec Signals, limites de stock et panier mono-vendeur; modes de réception incompatibles refusés.
-- Checkout protégé avec retrait/livraison, adresse requise pour la livraison et simulation clairement sans débit réel.
-- Historique des commandes accessible aux clients; commandes et prix restent validés par l’API.
-- Builds backend/frontend réussis; 13 tests backend et 5 tests frontend passent.
-- Issues GitHub Phase 7 à créer et ajouter au projet **Barkaa Scrum** après validation.
-
-## Phase 8 — Dashboards par rôle
-- Endpoints protégés `/api/dashboard/customer`, `/seller` et `/admin`; les données vendeur et client sont filtrées côté serveur.
-- Espace client avec totaux et commandes récentes; espace vendeur avec offres, commandes, ventes et statistiques.
-- Espace administrateur avec agrégats, utilisateurs récents et demandes vendeur; approbation/suspension directement depuis le tableau de bord.
-- Graphiques simples calculés à partir des réponses API; états de chargement, erreur et absence de données prévus.
-- Builds backend/frontend réussis; 13 tests backend et 7 tests frontend réussis.
-- Issue GitHub Phase 8 et placement dans le projet à synchroniser après validation distante.
-
-## Phase 9 — Qualité et tests
-- Tests Angular pour auth/catalogue/commandes/dashboard/panier et test ciblé du checkout.
-- Service de création de commandes isolé; tests avec client PostgreSQL simulé couvrent commit, rollback stock et erreur DB.
-- Test Playwright Edge couvre marketplace → panier → livraison simulée → historique (API interceptée).
-- Test d’intégration PostgreSQL réel isolé dans un schéma temporaire; non exécuté localement car aucun service PostgreSQL/Docker n’est disponible.
-- Résultats : backend 16 réussis; Angular 13 réussis; E2E Edge 1 réussi. Le test PostgreSQL réel est explicitement ignoré sans `TEST_DATABASE_URL`.
-- État local : intégration PostgreSQL à exécuter sur une base de test avec `TEST_DATABASE_URL`; issue GitHub Phase 9 à synchroniser.
-
-## Phase 10 — Production et déploiement
-- Compose orchestre PostgreSQL, API et frontend avec healthchecks; Nginx sert la SPA et proxyfie `/api/`.
-- L’API exige un `JWT_SECRET` robuste en production et son image exécute Node sous un utilisateur non-root.
-- Seed de démonstration idempotent protégé par `ALLOW_DEMO_SEED=true` et un mot de passe fourni hors du dépôt.
-- README décrit ports, variables, démarrage, persistance du volume et seed de développement; rapport et présentation ajoutés dans `docs/`.
-- Build backend et frontend, tests backend (20 réussis), tests Angular (13 réussis), parcours E2E Edge (1 réussi, capture produite) et parsing statique du Compose réussis; test Docker bloqué localement car Docker Desktop n’est pas disponible.
+1. Ouvrir le projet existant (onglet **Projects** du dépôt), **Settings** → renommer en `Suivi du projet - Barkaa`.
+2. Dans le champ **Status**, renommer les options en 📌 Backlog, 📝 À faire, 🔄 En cours, 👀 En revue, ✅ Terminé (dans cet ordre).
+3. **+ New field** → type **Date** → nom `Échéance`.
+4. Créer les issues manquantes (12 à 20) avec le modèle « Tâche du projet », les ajouter au projet, assigner @Sima-Rached, remplir `Échéance` et placer chaque carte dans la colonne indiquée ci-dessus.
+5. Dans chaque Pull Request, écrire `Closes #n` : l’issue passe en ✅ Terminé à la fusion (workflow intégré **Item closed** du projet).
